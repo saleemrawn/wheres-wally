@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { MouseEvent, ReactNode, Ref } from "react";
 import type { ReactZoomPanPinchContentRef } from "react-zoom-pan-pinch";
 import type { VIEWER_ASSETS } from "./viewer-assets";
 
@@ -18,16 +18,16 @@ interface Marker {
   coordinates: Coordinate;
 }
 
-interface CursorCoordinatesProps {
-  mousePosition: Coordinate;
-  onMouseMove: (coordinate: Coordinate) => void;
+// An illustration's natural (intrinsic) size in pixels
+interface ImageSize {
+  width: number;
+  height: number;
 }
 
 interface ViewerContainerProps {
   children: ReactNode;
   isPanning: boolean;
-  className?: string;
-  onClick: () => void;
+  onClick: (event: MouseEvent<HTMLDivElement>) => void;
 }
 
 interface ViewerProps {
@@ -43,7 +43,7 @@ export type {
   ViewerImage,
   Coordinate,
   Marker,
-  CursorCoordinatesProps,
+  ImageSize,
   ViewerContainerProps,
   ViewerProps,
   ViewerAssetKey,

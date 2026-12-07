@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import {
   TransformWrapper,
   TransformComponent,
   useControls,
-  useTransformComponent,
 } from "react-zoom-pan-pinch";
 import { VIEWER_ASSETS } from "./viewer-assets";
 import { Box, Button, Flex } from "@radix-ui/themes";
@@ -16,49 +15,36 @@ import {
 import "./viewer.css";
 import type {
   Coordinate,
-  CursorCoordinatesProps,
+  ImageSize,
   ViewerContainerProps,
   ViewerProps,
 } from "./viewer-types";
-import { isViewerAssetKey } from "./viewer-utils";
+import {
+  getMarkerPosition,
+  isViewerAssetKey,
+  toImageCoordinates,
+} from "./viewer-utils";
 
 const MARKER_SIZE = 48;
 
-const CursorCoordinates = ({
-  mousePosition,
-  onMouseMove,
-}: CursorCoordinatesProps) => {
-  const { scale, positionX, positionY } = useTransformComponent(
-    ({ state }) => state,
-  );
+interface ViewerMarkerProps {
+  coordinate: Coordinate;
+  imageSize: ImageSize;
+}
 
-  const contentX = (mousePosition?.x - positionX) / scale;
-  const contentY = (mousePosition?.y - positionY) / scale;
-
-  useEffect(() => {
-    onMouseMove({
-      x: Number(contentX.toFixed(0)),
-      y: Number(contentY.toFixed(0)),
-    });
-  }, [mousePosition]);
-
-  return <></>;
-};
-
-const ViewerMarker = ({ x, y }: Coordinate) => {
-  const posX = x - MARKER_SIZE / 2;
-  const posY = y - MARKER_SIZE / 2;
-
+const ViewerMarker = ({ coordinate, imageSize }: ViewerMarkerProps) => {
   return (
     <Flex
       justify={"center"}
       align={"center"}
       className={
-        "absolute z-10 bg-green-600/80 border-3 border-white rounded-full shadow-xl/80"
+        "absolute z-10 -translate-1/2 bg-green-600/80 border-3 border-white rounded-full shadow-xl/80"
       }
-      style={{ width: `${MARKER_SIZE}px`, height: `${MARKER_SIZE}px` }}
-      top={`${posY}px`}
-      left={`${posX}px`}
+      style={{
+        ...getMarkerPosition(coordinate, imageSize),
+        width: `${MARKER_SIZE}px`,
+        height: `${MARKER_SIZE}px`,
+      }}
     >
       <Check strokeWidth={"3"} className="text-white" />
     </Flex>
@@ -126,24 +112,25 @@ const ViewerContainer = ({
 
 const Viewer = ({ token, ref, markers, onClick }: ViewerProps) => {
   const [isPanning, setIsPanning] = useState(false);
-  const mousePosition = useRef({ x: 0, y: 0 });
-  const lastClickCoords = useRef({ x: 0, y: 0 });
+  const [imageSize, setImageSize] = useState<ImageSize | null>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
   const wasDragging = useRef(false);
 
-  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget?.getBoundingClientRect();
-    mousePosition.current = {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    };
-  };
-
-  const handleContainerClick = () => {
+  const handleContainerClick = (event: MouseEvent<HTMLDivElement>) => {
     if (wasDragging.current) {
       wasDragging.current = false;
       return;
     }
-    onClick(lastClickCoords.current);
+
+    const image = imageRef.current;
+    if (image === null) return;
+
+    const coordinates = toImageCoordinates(
+      { x: event.clientX, y: event.clientY },
+      image.getBoundingClientRect(),
+      { width: image.naturalWidth, height: image.naturalHeight },
+    );
+    if (coordinates !== null) onClick(coordinates);
   };
 
   const handlePanningStart = () => {
@@ -159,16 +146,8 @@ const Viewer = ({ token, ref, markers, onClick }: ViewerProps) => {
     setIsPanning(false);
   };
 
-  const handleCoordsChange = (coords: Coordinate) => {
-    lastClickCoords.current = coords;
-  };
-
   return (
-    <ViewerContainer
-      onClick={handleContainerClick}
-      isPanning={isPanning}
-      className="relative"
-    >
+    <ViewerContainer onClick={handleContainerClick} isPanning={isPanning}>
       <TransformWrapper
         ref={ref}
         initialScale={1}
@@ -180,30 +159,35 @@ const Viewer = ({ token, ref, markers, onClick }: ViewerProps) => {
         onPanningStop={handlePanningStop}
         doubleClick={{ disabled: true }}
       >
-        <CursorCoordinates
-          mousePosition={mousePosition.current}
-          onMouseMove={handleCoordsChange}
-        />
-
         <ViewerControls />
 
-        <Box onMouseMove={handleMouseMove} className="h-full relative">
+        <Box className="h-full relative">
           <TransformComponent>
-            {markers.map((marker) => (
-              <ViewerMarker
-                key={marker.id}
-                x={marker.coordinates.x}
-                y={marker.coordinates.y}
-              />
-            ))}
+            <div className="viewer-image">
+              {isViewerAssetKey(token) && (
+                <img
+                  ref={imageRef}
+                  src={VIEWER_ASSETS[token]}
+                  alt=""
+                  className="cursor-pointer"
+                  onLoad={(event) =>
+                    setImageSize({
+                      width: event.currentTarget.naturalWidth,
+                      height: event.currentTarget.naturalHeight,
+                    })
+                  }
+                />
+              )}
 
-            {isViewerAssetKey(token) && (
-              <img
-                src={VIEWER_ASSETS[token]}
-                alt=""
-                className="cursor-pointer"
-              />
-            )}
+              {imageSize !== null &&
+                markers.map((marker) => (
+                  <ViewerMarker
+                    key={marker.id}
+                    coordinate={marker.coordinates}
+                    imageSize={imageSize}
+                  />
+                ))}
+            </div>
           </TransformComponent>
         </Box>
       </TransformWrapper>
