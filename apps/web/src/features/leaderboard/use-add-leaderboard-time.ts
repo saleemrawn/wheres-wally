@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { type TError, getError } from "../../utils/error.ts";
-import type { AddLeaderboardTimeParams } from "./leaderboard-types.ts";
+import { type TError, getError } from "../../utils/error";
+import type { AddLeaderboardTimeParams } from "./leaderboard-types";
 import toast from "react-hot-toast";
-import * as service from "./leaderboard-service.ts";
+import * as service from "./leaderboard-service";
 
 const useAddLeaderboardTime = () => {
   const [isLoading, setIsLoading] = useState(false);

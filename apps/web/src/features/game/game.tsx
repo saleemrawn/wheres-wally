@@ -20,8 +20,8 @@ import { useDialog } from "../../hooks/use-dialog";
 import { useViewerTransform } from "../viewer/use-viewer-transform";
 import { useViewerMarkers } from "../viewer/use-viewer-markers";
 import { Callout, Flex } from "@radix-ui/themes";
-import { Loading } from "../../components/loading.tsx";
-import type { Coordinate } from "../viewer/viewer-types.ts";
+import { Loading } from "../../components/loading";
+import type { Coordinate } from "../viewer/viewer-types";
 import { Info } from "lucide-react";
 
 const Game = () => {

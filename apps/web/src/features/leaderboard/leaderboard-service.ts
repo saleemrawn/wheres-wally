@@ -2,7 +2,7 @@ import { api } from "../../lib/api";
 import type {
   AddLeaderboardTimeParams,
   LeaderboardEntry,
-} from "./leaderboard-types.ts";
+} from "./leaderboard-types";
 import type { ApiResponse } from "../../lib/api-types";
 
 const basePath = "/leaderboards";

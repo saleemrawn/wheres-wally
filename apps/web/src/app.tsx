@@ -1,9 +1,9 @@
 import { Grid } from "@radix-ui/themes";
 import { Outlet } from "react-router";
 import { Toaster, ToastBar } from "react-hot-toast";
-import { GameStateProvider } from "./context/game-state.tsx";
-import { Header } from "./components/header.tsx";
-import { Footer } from "./components/footer.tsx";
+import { GameStateProvider } from "./context/game-state";
+import { Header } from "./components/header";
+import { Footer } from "./components/footer";
 
 const App = () => {
   return (

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
-import * as service from "./game-service.ts";
-import type { GameResult } from "./game-types.ts";
-import { type TError, ApiError, getError } from "../../utils/error.ts";
+import * as service from "./game-service";
+import type { GameResult } from "./game-types";
+import { type TError, ApiError, getError } from "../../utils/error";
 
 // The server times each game: it starts a session here and measures the time
 // on finish, so the leaderboard never trusts a time sent by the browser.

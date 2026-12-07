@@ -1,8 +1,8 @@
 import { useState } from "react";
-import type { ValidateParams } from "./character-types.js";
+import type { ValidateParams } from "./character-types";
 import toast from "react-hot-toast";
-import * as service from "./character-service.js";
-import { type TError, ApiError, getError } from "../../utils/error.js";
+import * as service from "./character-service";
+import { type TError, ApiError, getError } from "../../utils/error";
 
 const useValidateCharacter = () => {
   const [isLoading, setIsLoading] = useState(false);

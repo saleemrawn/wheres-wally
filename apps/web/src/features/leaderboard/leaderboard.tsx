@@ -10,7 +10,7 @@ import {
   Callout,
 } from "@radix-ui/themes";
 import { Info } from "lucide-react";
-import { ApiError } from "../../utils/error.ts";
+import { ApiError } from "../../utils/error";
 
 const LeaderboardList = () => {
   const {

@@ -1,5 +1,5 @@
-import type { Character, ValidateParams } from "./character-types.js";
-import type { ApiResponse } from "../../lib/api-types.js";
+import type { Character, ValidateParams } from "./character-types";
+import type { ApiResponse } from "../../lib/api-types";
 import { api } from "../../lib/api";
 
 interface ValidateData {
