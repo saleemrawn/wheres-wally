@@ -1,8 +1,8 @@
-import toysToysToys from "../../assets/illustrations/toys-toys-toys.jpg";
-import unfriendlyGiants from "../../assets/illustrations/unfriendly-giants.jpg";
-import gobblingGluttons from "../../assets/illustrations/gobbling-gluttons.jpg";
-import deepSeaDivers from "../../assets/illustrations/deep-sea-divers.jpg";
-import dinosaursSpacemenGhouls from "../../assets/illustrations/dinosaurs-spacemen-ghouls.jpg";
+import toysToysToys from "../../assets/illustrations/toys-toys-toys.webp";
+import unfriendlyGiants from "../../assets/illustrations/unfriendly-giants.webp";
+import gobblingGluttons from "../../assets/illustrations/gobbling-gluttons.webp";
+import deepSeaDivers from "../../assets/illustrations/deep-sea-divers.webp";
+import dinosaursSpacemenGhouls from "../../assets/illustrations/dinosaurs-spacemen-ghouls.webp";
 
 const VIEWER_ASSETS = {
   toysToysToys,

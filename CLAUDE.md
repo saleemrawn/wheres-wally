@@ -70,7 +70,7 @@ A `Coordinate` row is a bounding box for one character in one illustration. `get
 
 ### Image tokens
 
-Images are bundled in the web app (`apps/web/src/assets`), not served by the API. `Character.imageToken` and `Illustration.imageToken` in the DB must match a key in `CHARACTER_ASSETS` (`features/character/character-assets.ts`) or `VIEWER_ASSETS` (`features/viewer/viewer-assets.js`), e.g. `toysToysToys`. To add an image, import it into the asset map and insert a DB row with the matching token.
+Images are bundled in the web app (`apps/web/src/assets`), not served by the API. `Character.imageToken` and `Illustration.imageToken` in the DB must match a key in `CHARACTER_ASSETS` (`features/character/character-assets.ts`) or `VIEWER_ASSETS` (`features/viewer/viewer-assets.ts`), e.g. `toysToysToys`. To add an image, import it into the asset map and insert a DB row with the matching token.
 
 ### Web (`apps/web/src`)
 
