@@ -56,6 +56,15 @@ describe("getError", () => {
     expect(error.message).toBe("Malformed JSON");
   });
 
+  it("treats a 400 whose errors are not validation objects as an ApiError", () => {
+    const error = getError(
+      responseError(400, { success: false, message: "Bad", errors: ["oops"] }),
+    );
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error.message).toBe("Bad");
+  });
+
   it("reports a timeout with a friendly message", () => {
     const error = getError(new AxiosError("timeout", "ECONNABORTED"));
 

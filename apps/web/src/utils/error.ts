@@ -61,7 +61,7 @@ const isValidationError = (error: unknown): error is TValidationError[] => {
     Array.isArray(error) &&
     error.every(
       (item) =>
-        typeof error === "object" &&
+        typeof item === "object" &&
         item !== null &&
         "msg" in item &&
         "path" in item,
