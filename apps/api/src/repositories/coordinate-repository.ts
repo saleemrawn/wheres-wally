@@ -1,6 +1,6 @@
 import { prisma } from "../lib/prisma";
 
-interface getMatchingCoordinatesParams {
+interface GetMatchingCoordinatesParams {
   x: number;
   y: number;
   characterId: number;
@@ -12,7 +12,7 @@ const getMatchingCoordinates = async ({
   y,
   characterId,
   illustrationId,
-}: getMatchingCoordinatesParams) => {
+}: GetMatchingCoordinatesParams) => {
   const coordinates = await prisma.coordinate.findMany({
     where: {
       minX: { lte: x },

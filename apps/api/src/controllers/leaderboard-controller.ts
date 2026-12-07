@@ -1,25 +1,14 @@
-import type { Request, Response, NextFunction } from "express";
-import {
-  body,
-  matchedData,
-  validationResult,
-  type ValidationError,
-} from "express-validator";
+import type { Request, Response } from "express";
+import { body, matchedData, param } from "express-validator";
 import * as repository from "../repositories/leaderboard-repository";
 import type { ApiResponse } from "../lib/api-types";
+import type { Leaderboard } from "../../generated/prisma/client";
 
-interface LeaderboardItem {
+// Upper bound of the Postgres INTEGER column the time is stored in.
+const MAX_TIME_MS = 2_147_483_647;
+
+interface AddLeaderboardTimeInput {
   name: string;
-  time: number;
-  id: number;
-}
-
-interface AddLeaderboardTimeBody {
-  name: string;
-  time: string | number;
-}
-
-interface IsTopTenTimeParams {
   time: number;
 }
 
@@ -40,81 +29,51 @@ const leaderboardValidators = [
     .trim()
     .notEmpty()
     .withMessage("Time is required")
-    .isInt()
-    .withMessage("Time must be a number")
+    .isInt({ min: 1, max: MAX_TIME_MS })
+    .withMessage("Time must be a positive number")
+    .toInt(),
+];
+
+const isTopTenTimeValidators = [
+  param("time")
+    .isInt({ min: 0, max: MAX_TIME_MS })
+    .withMessage("Time must be a non-negative number")
     .toInt(),
 ];
 
 const getLeaderboard = async (
   _req: Request,
-  res: Response<ApiResponse<LeaderboardItem[]>>,
-  next: NextFunction,
+  res: Response<ApiResponse<Leaderboard[]>>,
 ) => {
-  try {
-    const times = await repository.getLeaderboard();
-    res.status(200).json({ success: true, data: times });
-  } catch (error) {
-    next(error);
-  }
+  const times = await repository.getLeaderboard();
+  res.status(200).json({ success: true, data: times });
 };
 
 const addLeaderboardTime = async (
-  req: Request<{}, {}, AddLeaderboardTimeBody, {}>,
-  res: Response<ApiResponse<LeaderboardItem, ValidationError[]>>,
-  next: NextFunction,
+  req: Request,
+  res: Response<ApiResponse<Leaderboard>>,
 ) => {
-  try {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      res.status(400).json({
-        success: false,
-        message: "Please fix errors and try again",
-        errors: errors.array(),
-      });
-      return;
-    }
+  const { name, time } = matchedData<AddLeaderboardTimeInput>(req);
+  const data = await repository.addLeaderboardTime({ name, time });
 
-    const { name, time } = matchedData<{ name: string; time: number }>(req);
-    const data = await repository.addLeaderboardTime({ name, time });
-
-    res.status(201).json({
-      success: true,
-      message: "Added successfully",
-      data,
-    });
-  } catch (error) {
-    next(error);
-  }
+  res.status(201).json({ success: true, message: "Added successfully", data });
 };
 
 const isTopTenTime = async (
-  req: Request<IsTopTenTimeParams>,
+  req: Request,
   res: Response<ApiResponse<IsTopTenTimeBody>>,
-  next: NextFunction,
 ) => {
-  try {
-    const userTime = req.params["time"];
-    const row = await repository.getRowTenTime();
+  const { time } = matchedData<{ time: number }>(req);
+  const row = await repository.getRowTenTime();
+  const isTopTen = !row || time < row.time;
 
-    if (!row) {
-      res.status(200).json({ success: true, data: { isTopTen: true } });
-      return;
-    }
-
-    res.status(200).json({
-      success: true,
-      data: {
-        isTopTen: userTime < row.time,
-      },
-    });
-  } catch (error) {
-    next(error);
-  }
+  res.status(200).json({ success: true, data: { isTopTen } });
 };
 
 export {
   getLeaderboard,
   addLeaderboardTime,
   isTopTenTime,
+  isTopTenTimeValidators,
   leaderboardValidators,
 };

@@ -9,7 +9,7 @@ A "Where's Wally" photo-tagging game. npm workspaces monorepo with two apps:
 - `apps/web`: React 19 + Vite SPA (Radix Themes, Tailwind v4, react-router, react-zoom-pan-pinch, axios). The React Compiler is enabled via `@rolldown/plugin-babel` in `vite.config.ts`.
 - `apps/api`: Express 5 REST API (TypeScript run with `tsx`, express-validator, Prisma 7 on PostgreSQL via `@prisma/adapter-pg`).
 
-There is no test framework set up in either app.
+The API has Vitest + Supertest tests in `apps/api/tests/` (repositories are mocked with `vi.mock`; no database needed). The web app has no tests.
 
 ## Commands
 
@@ -18,11 +18,14 @@ Run from the repo root:
 ```sh
 npm install
 npm run dev:web                        # Vite dev server
-npm run dev:api                        # tsx watch on apps/api/src/app.ts
+npm run dev:api                        # tsx watch on apps/api/src/server.ts (app.ts only builds the app)
 npm run lint --workspace=apps/web      # ESLint (web only; the API has no lint config)
 npm run build --workspace=apps/web     # vite build (does not type-check)
 npx tsc -b apps/web                    # type-check web
 npx tsc --noEmit -p apps/api           # type-check api
+npm test --workspace=apps/api          # API tests (vitest run)
+npm run test:coverage --workspace=apps/api   # with 80% coverage thresholds
+npx vitest run tests/characters.test.ts -t "wrong guess"   # single file/test (run from apps/api)
 ```
 
 Prisma commands must run from `apps/api` (that's where `prisma.config.ts` lives):
@@ -42,7 +45,8 @@ npx prisma migrate dev --name <name>
 Layering is routes → controllers → repositories:
 
 - `routes/*-route.ts` wire paths; mounted in `app.ts` under `/api/characters`, `/api/illustrations`, `/api/leaderboards`.
-- `controllers/*-controller.ts` export both handlers and their express-validator chains (e.g. `leaderboardValidators`), which routes place before the handler. Handlers call `validationResult`/`matchedData` themselves and pass thrown errors to `next`.
+- `controllers/*-controller.ts` export both handlers and their express-validator chains (e.g. `leaderboardValidators`), which routes mount as `[...validators, validateRequest, handler]`. `middleware/validate-request.ts` sends the 400 response, so handlers only call `matchedData` (validators use `.toInt()` so values arrive typed). Handlers have no try/catch: Express 5 forwards rejected promises to `middleware/error-handler.ts`, which returns the JSON envelope (400 malformed JSON, 404 unknown route, 409 Prisma P2002, otherwise 500).
+- `lib/env.ts` validates required env vars at startup; read config from its `env` object rather than `process.env`.
 - `repositories/*-repository.ts` are the only place that touches `prisma` (from `lib/prisma.ts`).
 - Responses use the `ApiResponse` envelope in `lib/api-types.ts`: `{ success, message?, data?, errors? }`. Validation failures return 400 with `errors` set to express-validator's array. A wrong guess on `POST /characters/validate` returns **200** with `success: false`, not an error status.
 - The tsconfig is very strict (`noPropertyAccessFromIndexSignature`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`), so read env vars with bracket notation: `process.env["PORT"]`.

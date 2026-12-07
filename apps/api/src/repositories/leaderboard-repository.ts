@@ -1,6 +1,6 @@
 import { prisma } from "../lib/prisma";
 
-interface addLeaderboardTimeParams {
+interface AddLeaderboardTimeParams {
   name: string;
   time: number;
 }
@@ -22,7 +22,7 @@ const getRowTenTime = async () => {
   return row;
 };
 
-const addLeaderboardTime = async ({ name, time }: addLeaderboardTimeParams) => {
+const addLeaderboardTime = async ({ name, time }: AddLeaderboardTimeParams) => {
   const data = await prisma.leaderboard.create({ data: { name, time } });
   return data;
 };

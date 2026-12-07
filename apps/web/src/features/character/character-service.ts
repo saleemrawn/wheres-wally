@@ -4,13 +4,6 @@ import api from "../../lib/api.js";
 
 interface ValidateData {
   characterId: number;
-  illustrationId: number;
-  id: number;
-  startX: number;
-  startY: number;
-  minX: number;
-  maxX: number;
-  maxY: number;
 }
 
 interface ValidateResponse extends ApiResponse<ValidateData> {

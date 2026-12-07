@@ -1,13 +1,14 @@
-import { body, matchedData, validationResult } from "express-validator";
+import { body, matchedData } from "express-validator";
 import { getMatchingCoordinates } from "../repositories/coordinate-repository";
 import * as repository from "../repositories/character-repository";
-import type { Request, Response, NextFunction } from "express";
+import type { Request, Response } from "express";
 import type { ApiResponse } from "../lib/api-types";
+import type { Character, Coordinate } from "../../generated/prisma/client";
 
-interface Character {
-  id: number;
-  name: string;
-  imageToken: string;
+interface ValidateCharacterInput {
+  coordinates: { x: number; y: number };
+  characterId: number;
+  illustrationId: number;
 }
 
 const validateCharacterValidators = [
@@ -16,73 +17,60 @@ const validateCharacterValidators = [
     .withMessage("Coordinates required")
     .isObject()
     .withMessage("Expected object for coordinates"),
+  body("coordinates.x")
+    .isInt({ min: 0 })
+    .withMessage("Expected non-negative integer for x")
+    .toInt(),
+  body("coordinates.y")
+    .isInt({ min: 0 })
+    .withMessage("Expected non-negative integer for y")
+    .toInt(),
   body("characterId")
     .notEmpty()
     .withMessage("Character ID required")
-    .isInt()
-    .withMessage("Expected integer for character ID"),
+    .isInt({ min: 1 })
+    .withMessage("Expected integer for character ID")
+    .toInt(),
   body("illustrationId")
     .notEmpty()
     .withMessage("Illustration ID required")
-    .isInt()
-    .withMessage("Expected integer for illustration ID"),
+    .isInt({ min: 1 })
+    .withMessage("Expected integer for illustration ID")
+    .toInt(),
 ];
 
 const getCharacters = async (
   _req: Request,
   res: Response<ApiResponse<Character[]>>,
-  next: NextFunction,
 ) => {
-  try {
-    const characters = await repository.getCharacters();
-    res.status(200).json({ success: true, data: characters });
-  } catch (error) {
-    next(error);
-  }
+  const characters = await repository.getCharacters();
+  res.status(200).json({ success: true, data: characters });
 };
 
 const validateCharacter = async (
   req: Request,
-  res: Response,
-  next: NextFunction,
+  res: Response<ApiResponse<Pick<Coordinate, "characterId">>>,
 ) => {
-  try {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      res.status(400).json({
-        success: false,
-        message: "Please fix errors and try again",
-        errors: errors.array(),
-      });
-      return;
-    }
+  const { coordinates, characterId, illustrationId } =
+    matchedData<ValidateCharacterInput>(req);
 
-    const { coordinates, characterId, illustrationId } = matchedData<{
-      coordinates: { x: number; y: number };
-      characterId: number;
-      illustrationId: number;
-    }>(req);
+  const [match] = await getMatchingCoordinates({
+    x: coordinates.x,
+    y: coordinates.y,
+    characterId,
+    illustrationId,
+  });
 
-    const validatedCoordinates = await getMatchingCoordinates({
-      x: coordinates.x,
-      y: coordinates.y,
-      characterId,
-      illustrationId,
-    });
-
-    if (validatedCoordinates.length === 0) {
-      res.status(200).json({ success: false, message: "Wrong, try again!" });
-      return;
-    }
-
-    res.status(200).json({
-      success: true,
-      message: "Correct!",
-      data: validatedCoordinates[0],
-    });
-  } catch (error) {
-    next(error);
+  if (!match) {
+    res.status(200).json({ success: false, message: "Wrong, try again!" });
+    return;
   }
+
+  res.status(200).json({
+    success: true,
+    message: "Correct!",
+    data: { characterId: match.characterId },
+  });
 };
 
 export { getCharacters, validateCharacter, validateCharacterValidators };
