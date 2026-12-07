@@ -9,7 +9,7 @@ A "Where's Wally" photo-tagging game. npm workspaces monorepo with two apps:
 - `apps/web`: React 19 + Vite SPA (Radix Themes, Tailwind v4, react-router, react-zoom-pan-pinch, axios). The React Compiler is enabled via `@rolldown/plugin-babel` in `vite.config.ts`.
 - `apps/api`: Express 5 REST API (TypeScript run with `tsx`, express-validator, Prisma 7 on PostgreSQL via `@prisma/adapter-pg`).
 
-The API has Vitest + Supertest tests in `apps/api/tests/` (repositories are mocked with `vi.mock`; no database needed). The web app has no tests.
+The API has Vitest + Supertest tests in `apps/api/tests/` (repositories are mocked with `vi.mock`; no database needed). The web app has Vitest tests colocated as `src/**/*.test.ts`, so `tsc -b` type-checks them too.
 
 ## Commands
 
@@ -24,6 +24,7 @@ npm run build --workspace=apps/web     # vite build (does not type-check)
 npx tsc -b apps/web                    # type-check web
 npx tsc --noEmit -p apps/api           # type-check api
 npm test --workspace=apps/api          # API tests (vitest run)
+npm test --workspace=apps/web          # web tests (vitest run)
 npm run test:coverage --workspace=apps/api   # with 80% coverage thresholds
 npx vitest run tests/characters.test.ts -t "wrong guess"   # single file/test (run from apps/api)
 ```

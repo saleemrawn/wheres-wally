@@ -1,27 +1,25 @@
-const getOrdinalSuffix = (number: number) => {
-  let j = number % 10,
-    k = number % 100;
+const getOrdinalSuffix = (number: number): string => {
+  const lastDigit = number % 10;
+  const lastTwoDigits = number % 100;
 
-  if (j === 1 && k !== 11) {
+  if (lastDigit === 1 && lastTwoDigits !== 11) {
     return number + "st";
   }
 
-  if (j === 2 && k !== 12) {
+  if (lastDigit === 2 && lastTwoDigits !== 12) {
     return number + "nd";
   }
 
-  if (j === 3 && k !== 13) {
+  if (lastDigit === 3 && lastTwoDigits !== 13) {
     return number + "rd";
   }
 
   return number + "th";
 };
 
-const padZero = (num: number) => {
-  return (num + "").length === 1 ? "0" + num : num + "";
-};
+const padZero = (num: number): string => String(num).padStart(2, "0");
 
-const formatTime = (ms: number) => {
+const formatTime = (ms: number): string => {
   const hours = padZero(Math.floor(ms / 3600000));
   const minutes = padZero(Math.floor(ms / 60000) % 60);
   const seconds = padZero(Math.floor(ms / 1000) % 60);
