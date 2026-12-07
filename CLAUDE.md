@@ -37,7 +37,7 @@ npx prisma generate          # required after a fresh clone: client is output to
 npx prisma migrate dev --name <name>
 ```
 
-`apps/api/.env` needs `PORT`, `DATABASE_URL` and `CORS_ORIGIN` (the web origin, `http://localhost:5173` with Vite's default port); `lib/env.ts` refuses to start without them. The web client's base URL is hardcoded to `http://localhost:8080/api` in `apps/web/src/lib/axios.js`, so run the API with `PORT=8080`. There is no seed script; characters, illustrations and coordinates are inserted into the database by hand.
+`apps/api/.env` needs `PORT`, `DATABASE_URL` and `CORS_ORIGIN` (the web origin, `http://localhost:5173` with Vite's default port); `lib/env.ts` refuses to start without them. The web client's base URL comes from `VITE_API_URL`. The committed `apps/web/.env.development` sets it to `http://localhost:8080/api` for `npm run dev`, so run the API with `PORT=8080` (or override it in `apps/web/.env.development.local`). `lib/api.ts` throws on load if it is unset, so production builds must set it at build time. There is no seed script; characters, illustrations and coordinates are inserted into the database by hand.
 
 ## Architecture
 
@@ -74,7 +74,7 @@ Images are bundled in the web app (`apps/web/src/assets`), not served by the API
 
 ### Web (`apps/web/src`)
 
-- Code is grouped by feature under `features/<name>/`, each with a component, `use-*.ts` hooks for state and mutations, a `*-service.ts` that calls the API through `lib/api.ts`, and `*-types.ts`. Files are kebab-case and use named exports.
+- Code is grouped by feature under `features/<name>/`, each with a component, `use-*.ts` hooks for state and mutations, a `*-service.ts` that calls the API through the axios instance `api` from `lib/api.ts`, and `*-types.ts`. Files are kebab-case and use named exports.
 - GET requests go through `hooks/use-api-query.ts`: `useApiQuery(service.getX, initialData)` fetches once on mount and returns `{ data, isLoading, error }` (`isLoading` starts `true`). Pass a stable function such as a service export, or it refetches every render.
 - `features/game/game.tsx` orchestrates a game. Each illustration (in the order the API returns them) is one round, and `totalRounds = illustrations.length`. A round is complete when every character has been found (`completedIds.size === characters.length`), so every character must have a coordinate in every illustration. `use-game-session.ts` starts a server game session alongside the on-screen timer, both on load and on "play again". After the last round the timer stops and `finishGame` asks the server for the official time and `isTopTen`. If the time is top ten, the leaderboard form is shown and submits `{ name, gameId }`. The on-screen timer is for display only.
 - `context/game-state.tsx` provides a global `isRunning` flag (read by the header and footer to hide navigation during a game), split into separate state and updater contexts. The contexts and hooks live in `context/game-state-context.ts`. `Game` calls `useGameRunning(canPlay)`, which sets the flag and clears it on unmount, so every way out of a game resets it.

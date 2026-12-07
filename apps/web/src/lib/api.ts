@@ -1,22 +1,17 @@
-import type { AxiosResponse } from "axios";
-import axios from "./axios.js";
+import axios from "axios";
 
-const api = {
-  get: <T = unknown>(endpoint: string): Promise<AxiosResponse<T>> =>
-    axios.get<T>(endpoint),
-
-  post: <T = unknown, TBody = unknown>(
-    endpoint: string,
-    body?: TBody,
-  ): Promise<AxiosResponse<T>> => axios.post<T>(endpoint, body),
-
-  put: <T = unknown, TBody = unknown>(
-    endpoint: string,
-    body?: TBody,
-  ): Promise<AxiosResponse<T>> => axios.put<T>(endpoint, body),
-
-  delete: <T = unknown>(endpoint: string): Promise<AxiosResponse<T>> =>
-    axios.delete<T>(endpoint),
+// Local dev reads VITE_API_URL from apps/web/.env.development; other builds
+// must set it, so fail loudly rather than call relative URLs.
+const getApiBaseUrl = (env: { VITE_API_URL?: string }): string => {
+  const url = env.VITE_API_URL;
+  if (!url) {
+    throw new Error(
+      "VITE_API_URL is not set. Add it to apps/web/.env.<mode> or the build environment.",
+    );
+  }
+  return url;
 };
 
-export default api;
+const api = axios.create({ baseURL: getApiBaseUrl(import.meta.env) });
+
+export { api, getApiBaseUrl };

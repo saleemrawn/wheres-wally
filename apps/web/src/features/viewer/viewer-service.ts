@@ -1,6 +1,6 @@
 import type { ViewerImage } from "./viewer-types";
 import type { ApiResponse } from "../../lib/api-types";
-import api from "../../lib/axios";
+import { api } from "../../lib/api";
 
 const basePath = "/illustrations";
 

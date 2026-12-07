@@ -1,6 +1,6 @@
 import type { Character, ValidateParams } from "./character-types.js";
 import type { ApiResponse } from "../../lib/api-types.js";
-import api from "../../lib/api.js";
+import { api } from "../../lib/api";
 
 interface ValidateData {
   characterId: number;
@@ -22,10 +22,7 @@ const getCharacters = async (): Promise<Character[]> => {
 const validateCharacter = async (
   params: ValidateParams,
 ): Promise<ValidateResponse> => {
-  const res = await api.post<ValidateResponse, ValidateParams>(
-    `${basePath}/validate`,
-    params,
-  );
+  const res = await api.post<ValidateResponse>(`${basePath}/validate`, params);
 
   return res.data;
 };

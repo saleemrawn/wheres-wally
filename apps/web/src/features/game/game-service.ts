@@ -1,4 +1,4 @@
-import api from "../../lib/axios";
+import { api } from "../../lib/api";
 import type { ApiResponse } from "../../lib/api-types";
 import type { GameResult, GameSession } from "./game-types.ts";
 
