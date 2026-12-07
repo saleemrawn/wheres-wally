@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useGameStateUpdate } from "../../context/game-state.tsx";
-import { useLeaderboard } from "./use-leaderboard";
+import { useApiQuery } from "../../hooks/use-api-query";
+import { getLeaderboard } from "./leaderboard-service";
 import { getOrdinalSuffix, formatTime } from "../../utils/number";
 import {
   Container,
@@ -14,7 +15,11 @@ import { Info } from "lucide-react";
 import { ApiError } from "../../utils/error.ts";
 
 const LeaderboardList = () => {
-  const { leaderboard, isLoading, error } = useLeaderboard();
+  const {
+    data: leaderboard,
+    isLoading,
+    error,
+  } = useApiQuery(getLeaderboard, []);
   const { setGameRunning } = useGameStateUpdate();
 
   useEffect(() => {

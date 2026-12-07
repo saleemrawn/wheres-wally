@@ -1,15 +1,17 @@
 import { useEffect } from "react";
 import { useGameStateUpdate } from "../context/game-state.tsx";
-import { useRoundDisplay } from "../features/round/use-round-display.jsx";
-import { useCharacters } from "../features/character/use-characters.jsx";
+import { useApiQuery } from "../hooks/use-api-query";
+import { getViewerImages } from "../features/viewer/viewer-service";
+import { getCharacters } from "../features/character/character-service";
 import { Box, Button, Container, Flex, Heading, Text } from "@radix-ui/themes";
 import { Link } from "react-router";
 import WallyImage from "../assets/logos/logo-with-wally.png";
 
 const Home = () => {
   const { setGameRunning } = useGameStateUpdate();
-  const { totalRounds } = useRoundDisplay();
-  const { characters } = useCharacters();
+  const { data: images } = useApiQuery(getViewerImages, []);
+  const { data: characters } = useApiQuery(getCharacters, []);
+  const totalRounds = images.length;
 
   useEffect(() => {
     setGameRunning(false);

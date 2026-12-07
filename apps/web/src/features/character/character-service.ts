@@ -14,9 +14,9 @@ type CharactersResponse = ApiResponse<Character[]>;
 
 const basePath = "/characters";
 
-const getCharacters = async (): Promise<CharactersResponse> => {
+const getCharacters = async (): Promise<Character[]> => {
   const res = await api.get<CharactersResponse>(basePath);
-  return res.data;
+  return res.data.data;
 };
 
 const validateCharacter = async (

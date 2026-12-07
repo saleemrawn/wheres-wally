@@ -1,21 +1,21 @@
 import { useEffect, useState, useRef } from "react";
+import { useApiQuery } from "../../hooks/use-api-query";
+import { getCharacters } from "../character/character-service";
+import { getViewerImages } from "../viewer/viewer-service";
 import { useGameStateUpdate } from "../../context/game-state.tsx";
 import { Viewer } from "../viewer/viewer";
 import { CharacterDialog } from "../character/character-dialog";
 import { CharacterList } from "../character/character-list";
-import { useCharacters } from "../character/use-characters";
 import { useValidateCharacter } from "../character/use-validate-character";
 import { useCompletedCharacters } from "../character/use-completed-characters";
 import { TimerDisplay } from "../timer-display/timer-display";
 import { useTimerDisplay } from "../timer-display/use-timer-display";
 import { RoundDisplay } from "../round/round-display";
-import { useRoundDisplay } from "../round/use-round-display";
 import { RoundCompleteDialog } from "../round/round-complete-dialog";
 import { GameCompleteDialog } from "./game-complete-dialog";
 import { LeaderboardForm } from "../leaderboard/leaderboard-form";
 import { useAddLeaderboardTime } from "../leaderboard/use-add-leaderboard-time";
 import { useGameSession } from "./use-game-session";
-import { useViewer } from "../viewer/use-viewer";
 import { useDialog } from "../../hooks/use-dialog";
 import { useViewerTransform } from "../viewer/use-viewer-transform";
 import { useViewerMarkers } from "../viewer/use-viewer-markers";
@@ -28,18 +28,15 @@ const Game = () => {
   const { setGameRunning } = useGameStateUpdate();
   const { time, startTimer, endTimer, resetTimer } = useTimerDisplay();
 
-  const {
-    currentRound,
-    totalRounds,
-    incrementCurrentRound,
-    resetCurrentRound,
-  } = useRoundDisplay();
+  const [currentRound, setCurrentRound] = useState(1);
 
-  const {
-    image,
-    isLoading: isViewerLoading,
-    nextImage,
-  } = useViewer(currentRound);
+  // Fetched once per game: each illustration is one round
+  const { data: images, isLoading: isViewerLoading } = useApiQuery(
+    getViewerImages,
+    [],
+  );
+  const totalRounds = images.length;
+  const image = images[currentRound - 1];
 
   const {
     isOpen: isCharacterDialogOpen,
@@ -60,11 +57,10 @@ const Game = () => {
   } = useDialog();
 
   const {
-    characters,
+    data: characters,
     isLoading: isCharactersLoading,
     error: charactersError,
-    getCharacterCount,
-  } = useCharacters();
+  } = useApiQuery(getCharacters, []);
 
   const { isLoading: isValidateCharacterLoading, validate } =
     useValidateCharacter();
@@ -88,7 +84,7 @@ const Game = () => {
   const [selectedCoordinates, setSelectedCoordinates] =
     useState<Coordinate | null>(null);
 
-  const totalCharacters = getCharacterCount();
+  const totalCharacters = characters.length;
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const isLoading = isViewerLoading;
   const isTopTen = result?.isTopTen ?? false;
@@ -154,8 +150,7 @@ const Game = () => {
     closeRoundCompleteDialog();
 
     timeoutRef.current = setTimeout(() => {
-      incrementCurrentRound();
-      nextImage();
+      setCurrentRound((round) => round + 1);
       resetCompletedIds();
     }, 300);
   };
@@ -163,7 +158,7 @@ const Game = () => {
   const handlePlayAgain = () => {
     resetViewer();
     resetCompletedIds();
-    resetCurrentRound();
+    setCurrentRound(1);
     resetTimer();
     resetMarkers();
     closeGameCompleteDialog();
