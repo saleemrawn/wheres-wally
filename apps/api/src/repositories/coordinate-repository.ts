@@ -17,8 +17,8 @@ const getMatchingCoordinates = async ({
     where: {
       minX: { lte: x },
       maxX: { gte: x },
+      minY: { lte: y },
       maxY: { gte: y },
-      startY: { lte: y },
       characterId,
       illustrationId,
     },

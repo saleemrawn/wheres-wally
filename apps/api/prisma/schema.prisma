@@ -19,9 +19,8 @@ model Character {
 
 model Coordinate {
    id              Int   @id @default(autoincrement())
-   startX          Int
-   startY          Int
    minX            Int
+   minY            Int
    maxX            Int
    maxY            Int
    character       Character @relation(fields: [characterId], references: [id], onDelete: Cascade)

@@ -53,7 +53,7 @@ Layering is routes → controllers → repositories:
 
 ### Hit detection
 
-A `Coordinate` row is a bounding box for one character in one illustration. `getMatchingCoordinates` checks `minX <= x <= maxX` and `startY <= y <= maxY` (`startX` is stored but not used in the query). Coordinates are in the illustration's unzoomed pixel space: `features/viewer/viewer.tsx` converts the click position back through the pan/zoom transform with `(mouse - position) / scale` before sending it.
+A `Coordinate` row is a bounding box for one character in one illustration. `getMatchingCoordinates` checks `minX <= x <= maxX` and `minY <= y <= maxY` (inclusive). Coordinates are in the illustration's unzoomed pixel space: `features/viewer/viewer.tsx` converts the click position back through the pan/zoom transform with `(mouse - position) / scale` before sending it.
 
 ### Image tokens
 

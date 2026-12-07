@@ -9,9 +9,8 @@ vi.mock("../src/repositories/coordinate-repository");
 
 const matchingCoordinate = {
   id: 1,
-  startX: 0,
-  startY: 10,
   minX: 10,
+  minY: 10,
   maxX: 50,
   maxY: 60,
   characterId: 2,
