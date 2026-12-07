@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-import { useGameStateUpdate } from "../../context/game-state.tsx";
 import { useApiQuery } from "../../hooks/use-api-query";
 import { getLeaderboard } from "./leaderboard-service";
 import { getOrdinalSuffix, formatTime } from "../../utils/number";
@@ -20,11 +18,6 @@ const LeaderboardList = () => {
     isLoading,
     error,
   } = useApiQuery(getLeaderboard, []);
-  const { setGameRunning } = useGameStateUpdate();
-
-  useEffect(() => {
-    setGameRunning(false);
-  }, []);
 
   if (error instanceof ApiError) {
     return (

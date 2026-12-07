@@ -1,8 +1,8 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useEffectEvent, useState, useRef } from "react";
 import { useApiQuery } from "../../hooks/use-api-query";
 import { getCharacters } from "../character/character-service";
 import { getViewerImages } from "../viewer/viewer-service";
-import { useGameStateUpdate } from "../../context/game-state.tsx";
+import { useGameRunning } from "../../context/game-state-context";
 import { Viewer } from "../viewer/viewer";
 import { CharacterDialog } from "../character/character-dialog";
 import { CharacterList } from "../character/character-list";
@@ -24,7 +24,6 @@ import type { Coordinate } from "../viewer/viewer-types.ts";
 import { Info } from "lucide-react";
 
 const Game = () => {
-  const { setGameRunning } = useGameStateUpdate();
   const [currentRound, setCurrentRound] = useState(1);
   // Keys the timer, so "Play again" remounts it from zero
   const [gameNumber, setGameNumber] = useState(1);
@@ -97,10 +96,16 @@ const Game = () => {
   const isTopTen = result?.isTopTen ?? false;
   const isClockRunning = canPlay && !isGameCompleteDialogOpen;
 
-  useEffect(() => {
-    if (!canPlay) return;
-    setGameRunning(true);
+  useGameRunning(canPlay);
+
+  // An effect event, so the session starts when canPlay turns true rather
+  // than whenever startGame changes identity
+  const startSession = useEffectEvent(() => {
     startGame();
+  });
+
+  useEffect(() => {
+    if (canPlay) startSession();
   }, [canPlay]);
 
   useEffect(() => {
