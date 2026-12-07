@@ -37,7 +37,7 @@ const CharacterItem = ({
 }: CharacterItemProps) => {
   return (
     <Flex direction={"column"} justify={"center"} align={"center"} gap={"4"}>
-      <Box className={`m-w-100 ${isCompleted ? "opacity-30" : "opacity-100"}`}>
+      <Box className={isCompleted ? "opacity-30" : "opacity-100"}>
         {isCharacterAssetKey(token) && (
           <img src={CHARACTER_ASSETS[token]} alt={alt} />
         )}

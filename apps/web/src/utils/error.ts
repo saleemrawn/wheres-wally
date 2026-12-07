@@ -8,20 +8,6 @@ interface TValidationError {
   location: string;
 }
 
-interface TFormError {
-  message: string;
-  errors: TValidationError[];
-}
-
-interface TApiError {
-  message: string;
-  status: number;
-  code?: string;
-  errors?: unknown;
-}
-
-type TError = TApiError | TFormError;
-
 class ErrorBase extends Error {
   constructor(message: string) {
     super(message);
@@ -55,6 +41,8 @@ class FormError extends ErrorBase {
     this.errors = errors;
   }
 }
+
+type TError = ApiError | FormError;
 
 const isValidationError = (error: unknown): error is TValidationError[] => {
   return (

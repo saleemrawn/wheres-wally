@@ -1,6 +1,7 @@
 import { useApiQuery } from "../hooks/use-api-query";
 import { getViewerImages } from "../features/viewer/viewer-service";
 import { getCharacters } from "../features/character/character-service";
+import { formatList } from "../utils/text";
 import { Box, Button, Container, Flex, Heading, Text } from "@radix-ui/themes";
 import { Link } from "react-router";
 import WallyImage from "../assets/logos/logo-with-wally.png";
@@ -8,7 +9,13 @@ import WallyImage from "../assets/logos/logo-with-wally.png";
 const Home = () => {
   const { data: images } = useApiQuery(getViewerImages, []);
   const { data: characters } = useApiQuery(getCharacters, []);
-  const totalRounds = images.length;
+  // Neutral wording until the data has loaded
+  const roundsText =
+    images.length > 0 ? `Play all ${images.length} rounds` : "Play every round";
+  const charactersText =
+    characters.length > 0
+      ? formatList(characters.map((character) => character.name))
+      : "every character";
 
   return (
     <>
@@ -39,27 +46,14 @@ const Home = () => {
             <Heading as={"h2"} size={"8"} align={"center"} mb={"4"}>
               How to play?
             </Heading>
-            <Text>
+            <Text as="div">
               <ul className="list-disc">
-                <li className="mb-2 md:mb-1">Play all {totalRounds} rounds</li>
+                <li className="mb-2 md:mb-1">{roundsText}</li>
                 <li className="mb-2 md:mb-1">
                   Tag the photo & select a character from the popup
                 </li>
                 <li className="mb-2 md:mb-1">
-                  Find
-                  {characters.map((character, index) =>
-                    index !== characters.length - 1 ? (
-                      <Text key={character.id ?? index}>
-                        {" "}
-                        {character.name},{" "}
-                      </Text>
-                    ) : (
-                      <Text key={character?.id ?? index}>
-                        and {character.name}{" "}
-                      </Text>
-                    ),
-                  )}
-                  in the fastest possible time.
+                  Find {charactersText} in the fastest possible time.
                 </li>
               </ul>
             </Text>

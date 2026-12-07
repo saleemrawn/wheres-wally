@@ -6,12 +6,10 @@ const useViewerMarkers = () => {
   const markerId = useRef(1);
 
   const addMarker = (coordinates: Coordinate) => {
-    setMarkers([
-      ...markers,
-      { id: markerId.current, coordinates: coordinates },
-    ]);
-
+    // Read the id now: the updater runs later, after the increment
+    const id = markerId.current;
     markerId.current += 1;
+    setMarkers((prev) => [...prev, { id, coordinates }]);
   };
 
   const resetMarkers = () => {
