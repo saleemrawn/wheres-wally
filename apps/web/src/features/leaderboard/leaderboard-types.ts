@@ -4,6 +4,11 @@ interface LeaderboardEntry {
   time: number;
 }
 
+interface AddLeaderboardTimeParams {
+  name: string;
+  gameId: string;
+}
+
 interface ValidationError {
   type: string;
   value: string;
@@ -18,4 +23,9 @@ interface ApiErrorResponse {
   errors: ValidationError[];
 }
 
-export type { LeaderboardEntry, ApiErrorResponse, ValidationError };
+export type {
+  LeaderboardEntry,
+  AddLeaderboardTimeParams,
+  ApiErrorResponse,
+  ValidationError,
+};

@@ -44,13 +44,24 @@ npx prisma migrate dev --name <name>
 
 Layering is routes → controllers → repositories:
 
-- `routes/*-route.ts` wire paths; mounted in `app.ts` under `/api/characters`, `/api/illustrations`, `/api/leaderboards`.
+- `routes/*-route.ts` wire paths; mounted in `app.ts` under `/api/characters`, `/api/games`, `/api/illustrations`, `/api/leaderboards`.
 - `controllers/*-controller.ts` export both handlers and their express-validator chains (e.g. `leaderboardValidators`), which routes mount as `[...validators, validateRequest, handler]`. `middleware/validate-request.ts` sends the 400 response, so handlers only call `matchedData` (validators use `.toInt()` so values arrive typed). Handlers have no try/catch: Express 5 forwards rejected promises to `middleware/error-handler.ts`, which returns the JSON envelope (400 malformed JSON, 404 unknown route, 409 Prisma P2002, otherwise 500).
 - POST routes put a limiter from `middleware/rate-limit.ts` first (per-IP, per minute; 429 with the JSON envelope). Limiter state is in memory, so it resets on restart and per Vitest test file.
 - `lib/env.ts` validates required env vars at startup; read config from its `env` object rather than `process.env`.
 - `repositories/*-repository.ts` are the only place that touches `prisma` (from `lib/prisma.ts`).
 - Responses use the `ApiResponse` envelope in `lib/api-types.ts`: `{ success, message?, data?, errors? }`. Validation failures return 400 with `errors` set to express-validator's array. A wrong guess on `POST /characters/validate` returns **200** with `success: false`, not an error status.
 - The tsconfig is very strict (`noPropertyAccessFromIndexSignature`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`), so read env vars with bracket notation: `process.env["PORT"]`.
+
+### Game sessions (server-side timing)
+
+Leaderboard times are measured by the server, never sent by the client:
+
+1. `POST /games` creates a `GameSession` (UUID, `startedAt`) and returns its `id`.
+2. `POST /characters/validate` requires `gameId`. It returns 404 for an unknown game and 409 once the game is finished. A correct guess records a `Find` row (one per session, character and illustration; repeats are ignored).
+3. `POST /games/:id/finish` returns 409 until the finds equal characters × illustrations. It then stores `finishedAt` and `timeMs` (only the first finish counts) and returns `{ timeMs, isTopTen }`.
+4. `POST /leaderboards` takes `{ name, gameId }` and stores the session's `timeMs`. It returns 409 if the game is unfinished or the time is no longer top ten. A second submit for the same game also gets 409, from the unique `Leaderboard.gameSessionId`. `gameSessionId` is never returned to clients.
+
+Abandoned sessions are never cleaned up.
 
 ### Hit detection
 
@@ -63,6 +74,6 @@ Images are bundled in the web app (`apps/web/src/assets`), not served by the API
 ### Web (`apps/web/src`)
 
 - Code is grouped by feature under `features/<name>/`, each with a component, `use-*.ts` hooks holding state and loading/error, a `*-service.ts` that calls the API through `lib/api.ts`, and `*-types.ts`. Files are kebab-case and use named exports.
-- `features/game/game.tsx` orchestrates a game. Each illustration (in the order the API returns them) is one round, and `totalRounds = illustrations.length`. A round is complete when every character has been found (`completedIds.size === characters.length`), so every character must have a coordinate in every illustration. After the last round the timer stops, `GET /leaderboards/:time` checks for a top-ten time, and if so the leaderboard form is shown.
+- `features/game/game.tsx` orchestrates a game. Each illustration (in the order the API returns them) is one round, and `totalRounds = illustrations.length`. A round is complete when every character has been found (`completedIds.size === characters.length`), so every character must have a coordinate in every illustration. `use-game-session.ts` starts a server game session alongside the on-screen timer, both on load and on "play again". After the last round the timer stops and `finishGame` asks the server for the official time and `isTopTen`. If the time is top ten, the leaderboard form is shown and submits `{ name, gameId }`. The on-screen timer is for display only.
 - `context/game-state.tsx` holds global `isRunning`/`isFinished` flags (used by the header/timer), split into separate state and updater contexts.
 - `utils/error.ts` turns axios errors into `ApiError` / `FormError`. `FormError` carries the express-validator errors for form fields.

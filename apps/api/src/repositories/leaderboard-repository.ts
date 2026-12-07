@@ -1,30 +1,34 @@
 import { prisma } from "../lib/prisma";
 
+const LEADERBOARD_SIZE = 10;
+
+// gameSessionId is internal and is never sent to clients
+const PUBLIC_FIELDS = { id: true, name: true, time: true } as const;
+
 interface AddLeaderboardTimeParams {
   name: string;
   time: number;
+  gameSessionId: string;
 }
 
 const getLeaderboard = async () => {
-  const times = await prisma.leaderboard.findMany({
-    take: 10,
+  return prisma.leaderboard.findMany({
+    select: PUBLIC_FIELDS,
+    take: LEADERBOARD_SIZE,
     orderBy: { time: "asc" },
   });
-  return times;
 };
 
-const getRowTenTime = async () => {
-  const row = await prisma.leaderboard.findFirst({
-    orderBy: { time: "asc" },
-    skip: 9,
+// A time makes the board when fewer than LEADERBOARD_SIZE times are as fast
+const isTopTenTime = async (time: number) => {
+  const asFastOrFaster = await prisma.leaderboard.count({
+    where: { time: { lte: time } },
   });
-
-  return row;
+  return asFastOrFaster < LEADERBOARD_SIZE;
 };
 
-const addLeaderboardTime = async ({ name, time }: AddLeaderboardTimeParams) => {
-  const data = await prisma.leaderboard.create({ data: { name, time } });
-  return data;
+const addLeaderboardTime = async (entry: AddLeaderboardTimeParams) => {
+  return prisma.leaderboard.create({ data: entry, select: PUBLIC_FIELDS });
 };
 
-export { getLeaderboard, getRowTenTime, addLeaderboardTime };
+export { getLeaderboard, isTopTenTime, addLeaderboardTime };

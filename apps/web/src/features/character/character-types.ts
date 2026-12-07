@@ -12,6 +12,7 @@ interface ValidateParams {
   coordinates: { x: number; y: number };
   characterId: number;
   illustrationId: number;
+  gameId: string;
 }
 
 export type { Character, ValidateParams };

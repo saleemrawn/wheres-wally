@@ -32,11 +32,36 @@ model Coordinate {
 }
 
 model Leaderboard {
-   id    Int   @id @default(autoincrement())
-   name  String
-   time  Int
+   id             Int   @id @default(autoincrement())
+   name           String
+   time           Int
+   // Nullable so rows from before server-side timing stay valid
+   gameSession    GameSession? @relation(fields: [gameSessionId], references: [id], onDelete: SetNull)
+   gameSessionId  String? @unique
 
    @@map("leaderboard")
+}
+
+model GameSession {
+   id           String    @id @default(uuid())
+   startedAt    DateTime  @default(now())
+   finishedAt   DateTime?
+   timeMs       Int?
+   finds        Find[]
+   leaderboard  Leaderboard?
+
+   @@map("game_sessions")
+}
+
+// A character found in an illustration during one game session
+model Find {
+   gameSession     GameSession @relation(fields: [gameSessionId], references: [id], onDelete: Cascade)
+   gameSessionId   String
+   characterId     Int
+   illustrationId  Int
+
+   @@id([gameSessionId, characterId, illustrationId])
+   @@map("finds")
 }
 
 model Illustration {

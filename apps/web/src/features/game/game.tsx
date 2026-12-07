@@ -13,8 +13,8 @@ import { useRoundDisplay } from "../round/use-round-display";
 import { RoundCompleteDialog } from "../round/round-complete-dialog";
 import { GameCompleteDialog } from "./game-complete-dialog";
 import { LeaderboardForm } from "../leaderboard/leaderboard-form";
-import { useCheckTopTenTime } from "../leaderboard/use-check-top-ten-time";
 import { useAddLeaderboardTime } from "../leaderboard/use-add-leaderboard-time";
+import { useGameSession } from "./use-game-session";
 import { useViewer } from "../viewer/use-viewer";
 import { useDialog } from "../../hooks/use-dialog";
 import { useViewerTransform } from "../viewer/use-viewer-transform";
@@ -79,7 +79,7 @@ const Game = () => {
     resetError,
   } = useAddLeaderboardTime();
 
-  const { isTopTen, checkWithinTopTen } = useCheckTopTenTime();
+  const { gameId, result, startGame, finishGame } = useGameSession();
   const { transformRef, resetViewer } = useViewerTransform();
   const { markers, addMarker, resetMarkers } = useViewerMarkers();
   const [selectedCharacter, setSelectedCharacter] = useState<number | null>(
@@ -91,11 +91,13 @@ const Game = () => {
   const totalCharacters = getCharacterCount();
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const isLoading = isViewerLoading;
+  const isTopTen = result?.isTopTen ?? false;
 
   useEffect(() => {
     if (!isLoading) {
       setGameRunning(true);
       startTimer();
+      startGame();
     }
   }, [isLoading]);
 
@@ -104,7 +106,7 @@ const Game = () => {
 
     if (currentRound === totalRounds) {
       endTimer();
-      checkWithinTopTen({ total: time.total });
+      finishGame();
       openGameCompleteDialog();
     } else {
       openRoundCompleteDialog();
@@ -121,7 +123,8 @@ const Game = () => {
     if (
       selectedCharacter === null ||
       selectedCoordinates === null ||
-      image === undefined
+      image === undefined ||
+      gameId === null
     )
       return;
 
@@ -129,6 +132,7 @@ const Game = () => {
       coordinates: selectedCoordinates,
       characterId: selectedCharacter,
       illustrationId: image.id,
+      gameId,
     });
 
     if (validatedId) {
@@ -157,10 +161,12 @@ const Game = () => {
     resetMarkers();
     closeGameCompleteDialog();
     startTimer();
+    startGame();
   };
 
   const handleLeaderboardSubmit = async (name: string) => {
-    await addLeaderboardTime({ name, time: time.total });
+    if (gameId === null) return;
+    await addLeaderboardTime({ name, gameId });
   };
 
   return (

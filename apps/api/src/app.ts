@@ -9,6 +9,7 @@ const app = express();
 app.use(cors({ origin: env.CORS_ORIGIN }));
 app.use(express.json());
 app.use("/api/characters", routes.character);
+app.use("/api/games", routes.game);
 app.use("/api/illustrations", routes.illustration);
 app.use("/api/leaderboards", routes.leaderboard);
 app.use(notFound);

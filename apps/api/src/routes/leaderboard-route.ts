@@ -6,12 +6,6 @@ import { leaderboardSubmitLimiter } from "../middleware/rate-limit";
 const router = Router();
 
 router.get("/", controller.getLeaderboard);
-router.get(
-  "/:time",
-  controller.isTopTenTimeValidators,
-  validateRequest,
-  controller.isTopTenTime,
-);
 router.post(
   "/",
   leaderboardSubmitLimiter,
