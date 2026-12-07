@@ -31,12 +31,15 @@ const Game = () => {
   const [currentRound, setCurrentRound] = useState(1);
 
   // Fetched once per game: each illustration is one round
-  const { data: images, isLoading: isViewerLoading } = useApiQuery(
-    getViewerImages,
-    [],
-  );
+  const {
+    data: images,
+    isLoading: isViewerLoading,
+    error: imagesError,
+  } = useApiQuery(getViewerImages, []);
   const totalRounds = images.length;
   const image = images[currentRound - 1];
+  // Start the session and clock only once there is something to play
+  const canPlay = !isViewerLoading && totalRounds > 0;
 
   const {
     isOpen: isCharacterDialogOpen,
@@ -86,16 +89,14 @@ const Game = () => {
 
   const totalCharacters = characters.length;
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const isLoading = isViewerLoading;
   const isTopTen = result?.isTopTen ?? false;
 
   useEffect(() => {
-    if (!isLoading) {
-      setGameRunning(true);
-      startTimer();
-      startGame();
-    }
-  }, [isLoading]);
+    if (!canPlay) return;
+    setGameRunning(true);
+    startTimer();
+    startGame();
+  }, [canPlay]);
 
   useEffect(() => {
     if (!totalCharacters || completedIds.size !== totalCharacters) return;
@@ -171,16 +172,28 @@ const Game = () => {
     await addLeaderboardTime({ name, gameId });
   };
 
+  if (!isViewerLoading && !canPlay) {
+    const reason = imagesError?.message ?? "no illustrations were found";
+    return (
+      <Callout.Root color="red" m={"4"}>
+        <Callout.Icon>
+          <Info />
+        </Callout.Icon>
+        <Callout.Text>{`The game can't be played right now: ${reason}`}</Callout.Text>
+      </Callout.Root>
+    );
+  }
+
   return (
     <>
-      <Loading isLoading={isLoading} />
+      <Loading isLoading={isViewerLoading} />
 
       <Flex className="bg-blue-400 py-1  md:py-2">
         <TimerDisplay time={time} />
         <RoundDisplay currentRound={currentRound} totalRounds={totalRounds} />
       </Flex>
 
-      {image ? (
+      {image && (
         <Viewer
           token={image.imageToken}
           markers={markers}
@@ -190,13 +203,6 @@ const Game = () => {
             openCharacterDialog();
           }}
         />
-      ) : (
-        <Callout.Root color="red">
-          <Callout.Icon>
-            <Info />
-          </Callout.Icon>
-          <Callout.Text>The image cannot currently be displayed.</Callout.Text>
-        </Callout.Root>
       )}
 
       <CharacterDialog

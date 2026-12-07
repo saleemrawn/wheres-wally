@@ -1,6 +1,9 @@
 import { useEffect, useState, useRef } from "react";
 import { Box } from "@radix-ui/themes";
 
+// Keeps the overlay up briefly after loading so it doesn't flash
+const HIDE_DELAY_MS = 400;
+
 type LoadingProps = { isLoading: boolean };
 
 const Loading = ({ isLoading }: LoadingProps) => {
@@ -14,8 +17,8 @@ const Loading = ({ isLoading }: LoadingProps) => {
 
     if (!isLoading) {
       timerRef.current = setTimeout(() => {
-        setVisible((prev) => !prev);
-      }, 400);
+        setVisible(false);
+      }, HIDE_DELAY_MS);
     }
 
     return () => {
@@ -27,6 +30,9 @@ const Loading = ({ isLoading }: LoadingProps) => {
 
   return (
     <Box
+      role="status"
+      aria-label="Loading"
+      aria-hidden={!visible}
       className="fixed inset-0 transition-opacity duration-1000 ease flex! justify-center items-center bg-blue-400 z-20"
       style={{
         opacity: visible ? 1 : 0,
