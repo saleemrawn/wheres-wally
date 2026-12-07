@@ -19,6 +19,8 @@ Run from the repo root:
 npm install
 npm run dev:web                        # Vite dev server
 npm run dev:api                        # tsx watch on apps/api/src/server.ts (app.ts only builds the app)
+npm run db:setup                       # prisma generate + migrate deploy + seed (fresh database)
+npm run db:seed                        # re-seed game data only (idempotent)
 npm run lint --workspace=apps/web      # ESLint (web only; the API has no lint config)
 npm run build --workspace=apps/web     # vite build (does not type-check)
 npx tsc -b apps/web                    # type-check web
@@ -37,7 +39,7 @@ npx prisma generate          # required after a fresh clone: client is output to
 npx prisma migrate dev --name <name>
 ```
 
-`apps/api/.env` needs `PORT`, `DATABASE_URL` and `CORS_ORIGIN` (the web origin, `http://localhost:5173` with Vite's default port); `lib/env.ts` refuses to start without them. The web client's base URL comes from `VITE_API_URL`. The committed `apps/web/.env.development` sets it to `http://localhost:8080/api` for `npm run dev`, so run the API with `PORT=8080` (or override it in `apps/web/.env.development.local`). `lib/api.ts` throws on load if it is unset, so production builds must set it at build time. There is no seed script; characters, illustrations and coordinates are inserted into the database by hand.
+`apps/api/.env` needs `PORT`, `DATABASE_URL` and `CORS_ORIGIN` (the web origin, `http://localhost:5173` with Vite's default port); `lib/env.ts` refuses to start without them. The web client's base URL comes from `VITE_API_URL`. The committed `apps/web/.env.development` sets it to `http://localhost:8080/api` for `npm run dev`, so run the API with `PORT=8080` (or override it in `apps/web/.env.development.local`). `lib/api.ts` throws on load if it is unset, so production builds must set it at build time. Characters, illustrations and coordinates come from `apps/api/prisma/seed-data.ts`. `prisma/seed.ts` (wired up as `migrations.seed` in `prisma.config.ts`) upserts them in one transaction: IDs stay stable, each illustration's boxes are replaced, and leaderboards and game sessions are never touched. Prisma 7's `migrate dev`/`migrate reset` do not run the seed, so run `npm run db:seed` yourself. `seed.ts` builds its own Prisma client instead of importing `lib/prisma.ts`, so it needs only `DATABASE_URL`.
 
 ## Architecture
 
@@ -70,7 +72,7 @@ A `Coordinate` row is a bounding box for one character in one illustration. `get
 
 ### Image tokens
 
-Images are bundled in the web app (`apps/web/src/assets`), not served by the API. `Character.imageToken` and `Illustration.imageToken` in the DB must match a key in `CHARACTER_ASSETS` (`features/character/character-assets.ts`) or `VIEWER_ASSETS` (`features/viewer/viewer-assets.ts`), e.g. `toysToysToys`. To add an image, import it into the asset map and insert a DB row with the matching token.
+Images are bundled in the web app (`apps/web/src/assets`), not served by the API. `Character.imageToken` and `Illustration.imageToken` in the DB must match a key in `CHARACTER_ASSETS` (`features/character/character-assets.ts`) or `VIEWER_ASSETS` (`features/viewer/viewer-assets.ts`), e.g. `toysToysToys`. To add an image, import it into the asset map, add an entry with the matching token to `apps/api/prisma/seed-data.ts` (an illustration needs a box for every character), and run `npm run db:seed`.
 
 ### Web (`apps/web/src`)
 

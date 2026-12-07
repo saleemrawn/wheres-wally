@@ -6,6 +6,8 @@
   ],
   "scripts": {
     "dev:web": "npm run dev --workspace=apps/web",
-    "dev:api": "npm run dev --workspace=apps/api"
+    "dev:api": "npm run dev --workspace=apps/api",
+    "db:setup": "npm run db:setup --workspace=apps/api",
+    "db:seed": "npm run db:seed --workspace=apps/api"
   }
 }
