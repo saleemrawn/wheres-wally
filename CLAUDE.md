@@ -36,7 +36,7 @@ npx prisma generate          # required after a fresh clone: client is output to
 npx prisma migrate dev --name <name>
 ```
 
-`apps/api/.env` needs `PORT` and `DATABASE_URL`. The web client's base URL is hardcoded to `http://localhost:8080/api` in `apps/web/src/lib/axios.js`, so run the API with `PORT=8080`. There is no seed script; characters, illustrations and coordinates are inserted into the database by hand.
+`apps/api/.env` needs `PORT`, `DATABASE_URL` and `CORS_ORIGIN` (the web origin, `http://localhost:5173` with Vite's default port); `lib/env.ts` refuses to start without them. The web client's base URL is hardcoded to `http://localhost:8080/api` in `apps/web/src/lib/axios.js`, so run the API with `PORT=8080`. There is no seed script; characters, illustrations and coordinates are inserted into the database by hand.
 
 ## Architecture
 
@@ -46,6 +46,7 @@ Layering is routes → controllers → repositories:
 
 - `routes/*-route.ts` wire paths; mounted in `app.ts` under `/api/characters`, `/api/illustrations`, `/api/leaderboards`.
 - `controllers/*-controller.ts` export both handlers and their express-validator chains (e.g. `leaderboardValidators`), which routes mount as `[...validators, validateRequest, handler]`. `middleware/validate-request.ts` sends the 400 response, so handlers only call `matchedData` (validators use `.toInt()` so values arrive typed). Handlers have no try/catch: Express 5 forwards rejected promises to `middleware/error-handler.ts`, which returns the JSON envelope (400 malformed JSON, 404 unknown route, 409 Prisma P2002, otherwise 500).
+- POST routes put a limiter from `middleware/rate-limit.ts` first (per-IP, per minute; 429 with the JSON envelope). Limiter state is in memory, so it resets on restart and per Vitest test file.
 - `lib/env.ts` validates required env vars at startup; read config from its `env` object rather than `process.env`.
 - `repositories/*-repository.ts` are the only place that touches `prisma` (from `lib/prisma.ts`).
 - Responses use the `ApiResponse` envelope in `lib/api-types.ts`: `{ success, message?, data?, errors? }`. Validation failures return 400 with `errors` set to express-validator's array. A wrong guess on `POST /characters/validate` returns **200** with `success: false`, not an error status.

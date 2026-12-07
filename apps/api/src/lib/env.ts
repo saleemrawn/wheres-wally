@@ -11,6 +11,7 @@ const requireEnv = (name: string): string => {
 const env = Object.freeze({
   PORT: Number(requireEnv("PORT")),
   DATABASE_URL: requireEnv("DATABASE_URL"),
+  CORS_ORIGIN: requireEnv("CORS_ORIGIN"),
 });
 
 export { env };

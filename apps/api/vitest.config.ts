@@ -10,6 +10,7 @@ export default defineConfig({
     env: {
       PORT: "0",
       DATABASE_URL: "postgresql://test:test@localhost:5432/test",
+      CORS_ORIGIN: "http://localhost:5173",
     },
     coverage: {
       provider: "v8",
