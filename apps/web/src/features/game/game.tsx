@@ -15,6 +15,7 @@ import { GameCompleteDialog } from "./game-complete-dialog";
 import { LeaderboardForm } from "../leaderboard/leaderboard-form";
 import { useAddLeaderboardTime } from "../leaderboard/use-add-leaderboard-time";
 import { useGameSession } from "./use-game-session";
+import { getRoundOutcome } from "./game-utils";
 import { useDialog } from "../../hooks/use-dialog";
 import { useViewerTransform } from "../viewer/use-viewer-transform";
 import { useViewerMarkers } from "../viewer/use-viewer-markers";
@@ -109,19 +110,6 @@ const Game = () => {
   }, [canPlay]);
 
   useEffect(() => {
-    if (!totalCharacters || completedIds.size !== totalCharacters) return;
-
-    if (currentRound === totalRounds) {
-      finishGame();
-      openGameCompleteDialog();
-    } else {
-      openRoundCompleteDialog();
-      resetViewer();
-      resetMarkers();
-    }
-  }, [completedIds, currentRound]);
-
-  useEffect(() => {
     return () => clearTimeout(timeoutRef.current);
   }, []);
 
@@ -130,6 +118,17 @@ const Game = () => {
   const handleCharacterDialogClose = () => {
     closeCharacterDialog();
     setSelectedCharacter(null);
+  };
+
+  const handleRoundComplete = () => {
+    openRoundCompleteDialog();
+    resetViewer();
+    resetMarkers();
+  };
+
+  const handleGameComplete = () => {
+    finishGame();
+    openGameCompleteDialog();
   };
 
   const handleValidate = async () => {
@@ -151,6 +150,16 @@ const Game = () => {
     if (validatedId !== null) {
       addMarker(selectedCoordinates);
       addCompletedId(validatedId);
+
+      const outcome = getRoundOutcome({
+        completedIds,
+        foundId: validatedId,
+        totalCharacters,
+        currentRound,
+        totalRounds,
+      });
+      if (outcome === "round-complete") handleRoundComplete();
+      if (outcome === "game-complete") handleGameComplete();
     }
 
     handleCharacterDialogClose();
