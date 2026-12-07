@@ -1,0 +1,63 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Overview
+
+A "Where's Wally" photo-tagging game. npm workspaces monorepo with two apps:
+
+- `apps/web`: React 19 + Vite SPA (Radix Themes, Tailwind v4, react-router, react-zoom-pan-pinch, axios). The React Compiler is enabled via `@rolldown/plugin-babel` in `vite.config.ts`.
+- `apps/api`: Express 5 REST API (TypeScript run with `tsx`, express-validator, Prisma 7 on PostgreSQL via `@prisma/adapter-pg`).
+
+There is no test framework set up in either app.
+
+## Commands
+
+Run from the repo root:
+
+```sh
+npm install
+npm run dev:web                        # Vite dev server
+npm run dev:api                        # tsx watch on apps/api/src/app.ts
+npm run lint --workspace=apps/web      # ESLint (web only; the API has no lint config)
+npm run build --workspace=apps/web     # vite build (does not type-check)
+npx tsc -b apps/web                    # type-check web
+npx tsc --noEmit -p apps/api           # type-check api
+```
+
+Prisma commands must run from `apps/api` (that's where `prisma.config.ts` lives):
+
+```sh
+cd apps/api
+npx prisma generate          # required after a fresh clone: client is output to apps/api/generated/prisma (gitignored)
+npx prisma migrate dev --name <name>
+```
+
+`apps/api/.env` needs `PORT` and `DATABASE_URL`. The web client's base URL is hardcoded to `http://localhost:8080/api` in `apps/web/src/lib/axios.js`, so run the API with `PORT=8080`. There is no seed script; characters, illustrations and coordinates are inserted into the database by hand.
+
+## Architecture
+
+### API (`apps/api/src`)
+
+Layering is routes → controllers → repositories:
+
+- `routes/*-route.ts` wire paths; mounted in `app.ts` under `/api/characters`, `/api/illustrations`, `/api/leaderboards`.
+- `controllers/*-controller.ts` export both handlers and their express-validator chains (e.g. `leaderboardValidators`), which routes place before the handler. Handlers call `validationResult`/`matchedData` themselves and pass thrown errors to `next`.
+- `repositories/*-repository.ts` are the only place that touches `prisma` (from `lib/prisma.ts`).
+- Responses use the `ApiResponse` envelope in `lib/api-types.ts`: `{ success, message?, data?, errors? }`. Validation failures return 400 with `errors` set to express-validator's array. A wrong guess on `POST /characters/validate` returns **200** with `success: false`, not an error status.
+- The tsconfig is very strict (`noPropertyAccessFromIndexSignature`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`), so read env vars with bracket notation: `process.env["PORT"]`.
+
+### Hit detection
+
+A `Coordinate` row is a bounding box for one character in one illustration. `getMatchingCoordinates` checks `minX <= x <= maxX` and `startY <= y <= maxY` (`startX` is stored but not used in the query). Coordinates are in the illustration's unzoomed pixel space: `features/viewer/viewer.tsx` converts the click position back through the pan/zoom transform with `(mouse - position) / scale` before sending it.
+
+### Image tokens
+
+Images are bundled in the web app (`apps/web/src/assets`), not served by the API. `Character.imageToken` and `Illustration.imageToken` in the DB must match a key in `CHARACTER_ASSETS` (`features/character/character-assets.ts`) or `VIEWER_ASSETS` (`features/viewer/viewer-assets.js`), e.g. `toysToysToys`. To add an image, import it into the asset map and insert a DB row with the matching token.
+
+### Web (`apps/web/src`)
+
+- Code is grouped by feature under `features/<name>/`, each with a component, `use-*.ts` hooks holding state and loading/error, a `*-service.ts` that calls the API through `lib/api.ts`, and `*-types.ts`. Files are kebab-case and use named exports.
+- `features/game/game.tsx` orchestrates a game. Each illustration (in the order the API returns them) is one round, and `totalRounds = illustrations.length`. A round is complete when every character has been found (`completedIds.size === characters.length`), so every character must have a coordinate in every illustration. After the last round the timer stops, `GET /leaderboards/:time` checks for a top-ten time, and if so the leaderboard form is shown.
+- `context/game-state.tsx` holds global `isRunning`/`isFinished` flags (used by the header/timer), split into separate state and updater contexts.
+- `utils/error.ts` turns axios errors into `ApiError` / `FormError`. `FormError` carries the express-validator errors for form fields.
