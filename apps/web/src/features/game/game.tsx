@@ -9,7 +9,6 @@ import { CharacterList } from "../character/character-list";
 import { useValidateCharacter } from "../character/use-validate-character";
 import { useCompletedCharacters } from "../character/use-completed-characters";
 import { TimerDisplay } from "../timer-display/timer-display";
-import { useTimerDisplay } from "../timer-display/use-timer-display";
 import { RoundDisplay } from "../round/round-display";
 import { RoundCompleteDialog } from "../round/round-complete-dialog";
 import { GameCompleteDialog } from "./game-complete-dialog";
@@ -26,9 +25,9 @@ import { Info } from "lucide-react";
 
 const Game = () => {
   const { setGameRunning } = useGameStateUpdate();
-  const { time, startTimer, endTimer, resetTimer } = useTimerDisplay();
-
   const [currentRound, setCurrentRound] = useState(1);
+  // Keys the timer, so "Play again" remounts it from zero
+  const [gameNumber, setGameNumber] = useState(1);
 
   // Fetched once per game: each illustration is one round
   const {
@@ -96,11 +95,11 @@ const Game = () => {
   const totalCharacters = characters.length;
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const isTopTen = result?.isTopTen ?? false;
+  const isClockRunning = canPlay && !isGameCompleteDialogOpen;
 
   useEffect(() => {
     if (!canPlay) return;
     setGameRunning(true);
-    startTimer();
     startGame();
   }, [canPlay]);
 
@@ -108,7 +107,6 @@ const Game = () => {
     if (!totalCharacters || completedIds.size !== totalCharacters) return;
 
     if (currentRound === totalRounds) {
-      endTimer();
       finishGame();
       openGameCompleteDialog();
     } else {
@@ -166,10 +164,9 @@ const Game = () => {
     resetViewer();
     resetCompletedIds();
     setCurrentRound(1);
-    resetTimer();
+    setGameNumber((game) => game + 1);
     resetMarkers();
     closeGameCompleteDialog();
-    startTimer();
     startGame();
   };
 
@@ -195,7 +192,7 @@ const Game = () => {
       <Loading isLoading={isViewerLoading} />
 
       <Flex className="bg-blue-400 py-1  md:py-2">
-        <TimerDisplay time={time} />
+        <TimerDisplay key={gameNumber} isRunning={isClockRunning} />
         <RoundDisplay currentRound={currentRound} totalRounds={totalRounds} />
       </Flex>
 
