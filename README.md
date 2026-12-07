@@ -1,6 +1,6 @@
 # Where's Wally
 
-A photo-tagging game where players race the clock to find characters in a series of illustrations. It has an Express REST API with PostgreSQL, which checks guesses and times each game on the server, and a React frontend.
+A photo-tagging game where players race against the clock to find characters in a series of illustrations. Built with an Express REST API and PostgreSQL, which validates guesses and tracks game times server-side, alongside a React frontend.
 
 ## Getting started
 
