@@ -22,6 +22,7 @@ interface CharacterItemProps {
 interface CharacterListProps {
   characters: { id: number; name: string; imageToken: CharacterToken }[];
   completedIds: Set<number>;
+  selectedId: number | null;
   error: TError | null;
   isLoading: boolean;
   onSelect: (value: number) => void;
@@ -46,6 +47,7 @@ const CharacterItem = ({
 const CharacterList = ({
   characters,
   completedIds,
+  selectedId,
   error,
   isLoading,
   onSelect,
@@ -75,6 +77,7 @@ const CharacterList = ({
         <RadioCards.Root
           variant="surface"
           columns={{ initial: "1", sm: "3", lg: "5" }}
+          value={selectedId === null ? null : String(selectedId)}
           onValueChange={(id) => onSelect(Number(id))}
         >
           {characters?.map((character) => {

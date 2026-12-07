@@ -119,6 +119,13 @@ const Game = () => {
     return () => clearTimeout(timeoutRef.current);
   }, []);
 
+  // The character list is controlled, so clearing the choice here stops a
+  // previous pick from being resubmitted the next time the dialog opens.
+  const handleCharacterDialogClose = () => {
+    closeCharacterDialog();
+    setSelectedCharacter(null);
+  };
+
   const handleValidate = async () => {
     if (
       selectedCharacter === null ||
@@ -135,12 +142,12 @@ const Game = () => {
       gameId,
     });
 
-    if (validatedId) {
+    if (validatedId !== null) {
       addMarker(selectedCoordinates);
       addCompletedId(validatedId);
     }
 
-    closeCharacterDialog();
+    handleCharacterDialogClose();
   };
 
   const handleNextRound = () => {
@@ -200,12 +207,14 @@ const Game = () => {
       <CharacterDialog
         isOpen={isCharacterDialogOpen}
         isValidateCharacterLoading={isValidateCharacterLoading}
-        onClose={closeCharacterDialog}
+        isSubmitDisabled={selectedCharacter === null}
+        onClose={handleCharacterDialogClose}
         onSubmit={handleValidate}
       >
         <CharacterList
           characters={characters}
           completedIds={completedIds}
+          selectedId={selectedCharacter}
           error={charactersError}
           isLoading={isCharactersLoading}
           onSelect={setSelectedCharacter}

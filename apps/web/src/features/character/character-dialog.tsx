@@ -1,4 +1,4 @@
-import { type MouseEvent, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Dialog, Button, Flex } from "@radix-ui/themes";
 import { Form } from "radix-ui";
 import { X } from "lucide-react";
@@ -6,7 +6,8 @@ import { X } from "lucide-react";
 interface CharacterDialogProps {
   isOpen: boolean;
   isValidateCharacterLoading: boolean;
-  onClose: (event: MouseEvent<HTMLButtonElement>) => void;
+  isSubmitDisabled: boolean;
+  onClose: () => void;
   onSubmit: () => void;
   children: ReactNode;
 }
@@ -14,12 +15,18 @@ interface CharacterDialogProps {
 const CharacterDialog = ({
   isOpen,
   isValidateCharacterLoading,
+  isSubmitDisabled,
   onClose,
   onSubmit,
   children,
 }: CharacterDialogProps) => {
   return (
-    <Dialog.Root open={isOpen}>
+    <Dialog.Root
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <Dialog.Content className="max-w-240! p-10!">
         <Flex justify={"between"}>
           <Dialog.Title size={"8"}>Select character</Dialog.Title>
@@ -28,7 +35,6 @@ const CharacterDialog = ({
               className="w-10! h-10! p-0! shadow-none! focus-visible:outline-transparent!"
               variant="outline"
               color={"gray"}
-              onClick={onClose}
             >
               <X />
             </Button>
@@ -52,6 +58,7 @@ const CharacterDialog = ({
           <Form.Submit asChild>
             <Button
               loading={isValidateCharacterLoading}
+              disabled={isSubmitDisabled}
               size={"3"}
               radius={"full"}
             >
