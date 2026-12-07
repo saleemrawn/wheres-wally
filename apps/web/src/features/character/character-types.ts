@@ -5,7 +5,8 @@ type CharacterAssetKey = keyof typeof CHARACTER_ASSETS;
 interface Character {
   id: number;
   name: string;
-  imageToken: CharacterAssetKey;
+  // Checked against CHARACTER_ASSETS with isCharacterAssetKey before use
+  imageToken: string;
 }
 
 interface ValidateParams {
@@ -15,4 +16,4 @@ interface ValidateParams {
   gameId: string;
 }
 
-export type { Character, ValidateParams };
+export type { Character, CharacterAssetKey, ValidateParams };

@@ -1,4 +1,7 @@
+import type { ReactNode } from "react";
 import { CHARACTER_ASSETS } from "./character-assets";
+import { isCharacterAssetKey } from "./character-utils";
+import type { Character } from "./character-types";
 import { ApiError, type TError } from "../../utils/error";
 import { Info } from "lucide-react";
 import {
@@ -10,17 +13,15 @@ import {
   Skeleton,
 } from "@radix-ui/themes";
 
-type CharacterToken = keyof typeof CHARACTER_ASSETS;
-
 interface CharacterItemProps {
   name: string;
-  token: CharacterToken;
+  token: string;
   alt: string;
   isCompleted: boolean;
 }
 
 interface CharacterListProps {
-  characters: { id: number; name: string; imageToken: CharacterToken }[];
+  characters: Character[];
   completedIds: Set<number>;
   selectedId: number | null;
   error: TError | null;
@@ -37,12 +38,23 @@ const CharacterItem = ({
   return (
     <Flex direction={"column"} justify={"center"} align={"center"} gap={"4"}>
       <Box className={`m-w-100 ${isCompleted ? "opacity-30" : "opacity-100"}`}>
-        <img src={CHARACTER_ASSETS[token]} alt={alt} />
+        {isCharacterAssetKey(token) && (
+          <img src={CHARACTER_ASSETS[token]} alt={alt} />
+        )}
       </Box>
       <Text>{name}</Text>
     </Flex>
   );
 };
+
+const ErrorCallout = ({ children }: { children: ReactNode }) => (
+  <Callout.Root color="red" className="w-full">
+    <Callout.Icon>
+      <Info size={16} strokeWidth={2} />
+    </Callout.Icon>
+    <Callout.Text>{children}</Callout.Text>
+  </Callout.Root>
+);
 
 const CharacterList = ({
   characters,
@@ -52,27 +64,18 @@ const CharacterList = ({
   isLoading,
   onSelect,
 }: CharacterListProps) => {
-  if (characters?.length === 0) {
-    return (
-      <Callout.Root color="red" className="w-full">
-        <Callout.Icon>
-          <Info size={16} strokeWidth={2} />
-        </Callout.Icon>
-        <Callout.Text>No characters found.</Callout.Text>
-      </Callout.Root>
-    );
+  // Check the error first: a failed fetch also leaves the list empty.
+  if (error !== null) {
+    const status = error instanceof ApiError ? ` (${error.status})` : "";
+    return <ErrorCallout>{`${error.message}${status}`}</ErrorCallout>;
+  }
+
+  if (!isLoading && characters.length === 0) {
+    return <ErrorCallout>No characters found.</ErrorCallout>;
   }
 
   return (
     <Skeleton loading={isLoading}>
-      {error instanceof ApiError && (
-        <Callout.Root color="red" size={"1"}>
-          <Callout.Text>
-            {error.message} ({error.status})
-          </Callout.Text>
-        </Callout.Root>
-      )}
-
       <Flex gap={"8"}>
         <RadioCards.Root
           variant="surface"
@@ -80,7 +83,7 @@ const CharacterList = ({
           value={selectedId === null ? null : String(selectedId)}
           onValueChange={(id) => onSelect(Number(id))}
         >
-          {characters?.map((character) => {
+          {characters.map((character) => {
             const isCompleted = completedIds.has(character.id);
             return (
               <RadioCards.Item
