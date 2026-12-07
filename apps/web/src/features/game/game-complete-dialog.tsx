@@ -1,22 +1,31 @@
 import type { ReactNode } from "react";
-import type { Time } from "../timer-display/timer-display-types.ts";
 import { Link } from "react-router";
-import { padZero } from "../../utils/number";
+import { formatTime } from "../../utils/number";
 import { Button, Dialog, Flex, Text } from "@radix-ui/themes";
 
 interface GameCompleteDialogProps {
   isOpen: boolean;
-  finishTime: Pick<Time, "hh" | "mm" | "ss">;
+  // The official time from the server; null until it has been recorded
+  timeMs: number | null;
+  hasTimeError: boolean;
   onPlayAgain: () => void;
   children?: ReactNode;
 }
 
 const GameCompleteDialog = ({
   isOpen,
-  finishTime,
+  timeMs,
+  hasTimeError,
   onPlayAgain,
   children,
 }: GameCompleteDialogProps) => {
+  const timeText =
+    timeMs !== null
+      ? formatTime(timeMs)
+      : hasTimeError
+        ? "Your time couldn't be recorded."
+        : "Recording your time…";
+
   return (
     <Dialog.Root open={isOpen}>
       <Dialog.Content className="flex flex-col items-center gap-3 p-10!">
@@ -24,10 +33,7 @@ const GameCompleteDialog = ({
         <Flex direction={"column"} gap={"6"}>
           <Dialog.Description className="flex flex-col items-center gap-2">
             <Text>You completed the game in:</Text>
-            <Text className="font-bold text-2xl">
-              {padZero(finishTime.hh)}:{padZero(finishTime.mm)}:
-              {padZero(finishTime.ss)}
-            </Text>
+            <Text className="font-bold text-2xl">{timeText}</Text>
           </Dialog.Description>
 
           {children}

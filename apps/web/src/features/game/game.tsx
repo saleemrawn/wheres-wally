@@ -78,7 +78,13 @@ const Game = () => {
     resetError,
   } = useAddLeaderboardTime();
 
-  const { gameId, result, startGame, finishGame } = useGameSession();
+  const {
+    gameId,
+    result,
+    error: gameSessionError,
+    startGame,
+    finishGame,
+  } = useGameSession();
   const { transformRef, resetViewer } = useViewerTransform();
   const { markers, addMarker, resetMarkers } = useViewerMarkers();
   const [selectedCharacter, setSelectedCharacter] = useState<number | null>(
@@ -230,7 +236,8 @@ const Game = () => {
 
       <GameCompleteDialog
         isOpen={isGameCompleteDialogOpen}
-        finishTime={time}
+        timeMs={result?.timeMs ?? null}
+        hasTimeError={gameSessionError !== null}
         onPlayAgain={handlePlayAgain}
       >
         {isTopTen ? (
