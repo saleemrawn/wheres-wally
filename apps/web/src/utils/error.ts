@@ -95,4 +95,12 @@ const getError = (error: unknown): TError => {
   return new ApiError("Something went wrong", 500);
 };
 
-export { type TError, ApiError, FormError, getError };
+// Messages to show the user: each field message for a validation failure,
+// otherwise the server's own message (e.g. a 409 or 429).
+const getErrorMessages = (error: TError | null): string[] => {
+  if (error === null) return [];
+  if (error instanceof FormError) return error.errors.map((err) => err.msg);
+  return [error.message];
+};
+
+export { type TError, ApiError, FormError, getError, getErrorMessages };

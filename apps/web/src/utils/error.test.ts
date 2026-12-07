@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AxiosError, AxiosHeaders } from "axios";
-import { ApiError, FormError, getError } from "./error";
+import { ApiError, FormError, getError, getErrorMessages } from "./error";
 
 const responseError = (status: number, data: unknown) =>
   new AxiosError("Request failed", "ERR_BAD_REQUEST", undefined, undefined, {
@@ -87,5 +87,29 @@ describe("getError", () => {
     expect(error).toBeInstanceOf(ApiError);
     expect(error.message).toBe("Something went wrong");
     expect((error as ApiError).status).toBe(500);
+  });
+});
+
+describe("getErrorMessages", () => {
+  it("returns nothing when there is no error", () => {
+    expect(getErrorMessages(null)).toEqual([]);
+  });
+
+  it("returns each validation message for a FormError", () => {
+    const error = new FormError("Request failed", [
+      validationError,
+      { ...validationError, msg: "Name is too long" },
+    ]);
+
+    expect(getErrorMessages(error)).toEqual([
+      "Name is required",
+      "Name is too long",
+    ]);
+  });
+
+  it("returns the message of an ApiError", () => {
+    const error = new ApiError("Time is not in the top ten", 409);
+
+    expect(getErrorMessages(error)).toEqual(["Time is not in the top ten"]);
   });
 });

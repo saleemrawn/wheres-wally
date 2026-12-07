@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { type TError, FormError } from "../../utils/error";
+import { type TError, FormError, getErrorMessages } from "../../utils/error";
 import { Flex, Button, TextField, Heading, Callout } from "@radix-ui/themes";
 import { Form } from "radix-ui";
 
@@ -17,6 +17,7 @@ const LeaderboardForm = ({
   onResetErrors,
 }: LeaderboardFormProps) => {
   const [name, setName] = useState("");
+  const errorMessages = getErrorMessages(errors);
 
   return (
     <Form.Root
@@ -33,19 +34,17 @@ const LeaderboardForm = ({
           ...and made the top 10 fastest times!
         </Heading>
 
-        {errors instanceof FormError && (
+        {errorMessages.length > 0 && (
           <Flex direction={"column"} gap={"3"}>
-            {errors.errors.map((err, index) => {
-              return (
-                <Callout.Root color="red" size={"1"} key={index}>
-                  <Callout.Text>{err.msg}</Callout.Text>
-                </Callout.Root>
-              );
-            })}
+            {errorMessages.map((message, index) => (
+              <Callout.Root color="red" size={"1"} key={index}>
+                <Callout.Text>{message}</Callout.Text>
+              </Callout.Root>
+            ))}
           </Flex>
         )}
 
-        <Form.Field name="name" serverInvalid={Boolean(errors)}>
+        <Form.Field name="name" serverInvalid={errors instanceof FormError}>
           <Flex direction={"column"} gap={"2"} align={"center"}>
             <Form.Label className="text-center">
               Enter your name, nickname or initials
