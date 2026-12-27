@@ -99,7 +99,7 @@ const ViewerContainer = ({
   return (
     <Box
       height={"100%"}
-      className="relative bg-white overflow-hidden"
+      className="viewer relative bg-white overflow-hidden"
       onClick={onClick}
       style={{
         cursor: isPanning ? "grabbing" : "pointer",

@@ -6,6 +6,8 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     restoreMocks: true,
+    // Vitest blanks out CSS by default; viewer.test.tsx reads the real rules
+    css: { include: [/viewer\.css\?raw/] },
     // lib/api.ts requires it at import; no request reaches this URL in tests
     env: { VITE_API_URL: "http://localhost:8080/api" },
   },

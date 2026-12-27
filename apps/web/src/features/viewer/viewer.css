@@ -1,10 +1,12 @@
-.react-transform-wrapper {
+/* react-zoom-pan-pinch adds its own styles at runtime, after this file in a
+   production build. The .viewer prefix makes these rules win in any order. */
+.viewer .react-transform-wrapper {
   width: 100%;
   height: 100%;
   overflow: hidden;
 }
 
-.react-transform-component {
+.viewer .react-transform-component {
   height: 100%;
   width: max-content;
   min-width: 100%;
@@ -26,7 +28,7 @@
 }
 
 @media (min-width: 1199.98px) {
-  .react-transform-component {
+  .viewer .react-transform-component {
     height: fit-content;
     width: fit-content;
   }
