@@ -36,10 +36,20 @@ const CharacterItem = ({
   isCompleted,
 }: CharacterItemProps) => {
   return (
-    <Flex direction={"column"} justify={"center"} align={"center"} gap={"4"}>
+    <Flex
+      direction={{ initial: "row", sm: "column" }}
+      justify={{ initial: "start", sm: "center" }}
+      align={"center"}
+      gap={{ initial: "3", sm: "4" }}
+      width={"100%"}
+    >
       <Box className={isCompleted ? "opacity-30" : "opacity-100"}>
         {isCharacterAssetKey(token) && (
-          <img src={CHARACTER_ASSETS[token]} alt={alt} />
+          <img
+            src={CHARACTER_ASSETS[token]}
+            alt={alt}
+            className="size-12 md:size-auto"
+          />
         )}
       </Box>
       <Text>{name}</Text>
@@ -78,7 +88,10 @@ const CharacterList = ({
     <Skeleton loading={isLoading}>
       <Flex gap={"8"}>
         <RadioCards.Root
+          className="w-full"
           variant="surface"
+          size={{ initial: "1", sm: "2" }}
+          gap={{ initial: "2", sm: "4" }}
           columns={{ initial: "1", sm: "3", lg: "5" }}
           value={selectedId === null ? null : String(selectedId)}
           onValueChange={(id) => onSelect(Number(id))}

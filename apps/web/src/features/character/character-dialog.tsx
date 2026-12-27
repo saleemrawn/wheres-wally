@@ -27,9 +27,11 @@ const CharacterDialog = ({
         if (!open) onClose();
       }}
     >
-      <Dialog.Content className="max-w-240! p-10!">
+      <Dialog.Content className="max-w-240! p-5! md:p-10!">
         <Flex justify={"between"}>
-          <Dialog.Title size={"8"}>Select character</Dialog.Title>
+          <Dialog.Title size={{ initial: "7", sm: "8" }}>
+            Select character
+          </Dialog.Title>
           <Dialog.Close>
             <Button
               className="w-10! h-10! p-0! shadow-none! focus-visible:outline-transparent!"
@@ -57,6 +59,7 @@ const CharacterDialog = ({
 
           <Form.Submit asChild>
             <Button
+              className="max-md:w-full!"
               loading={isValidateCharacterLoading}
               disabled={isSubmitDisabled}
               size={"3"}
