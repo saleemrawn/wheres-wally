@@ -1,0 +1,30 @@
+# Render Blueprint for the API. The web app is deployed to Cloudflare Pages.
+# See "Deployment" in README.md.
+services:
+  - type: web
+    name: wheres-wally-api
+    runtime: node
+    plan: free
+    # Create the Neon database in the same city (AWS eu-central-1)
+    region: frankfurt
+    buildFilter:
+      paths:
+        - apps/api/**
+        - package.json
+        - package-lock.json
+        - .node-version
+      ignoredPaths:
+        - apps/api/tests/**
+    # Dev dependencies are needed: tsx runs the server and prisma migrates.
+    # The free plan has no pre-deploy step, so migrate and seed here. Both are
+    # safe to repeat.
+    buildCommand: npm ci --include=dev --workspace=apps/api && npm run db:setup
+    startCommand: npm run start --workspace=apps/api
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      # Proxies in front of the app, so rate limits apply per visitor
+      - key: TRUST_PROXY
+        value: "2"

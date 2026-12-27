@@ -85,3 +85,38 @@ npm run build -w apps/web
 ```
 
 `vite build` doesn't type-check, so run `tsc` as well.
+
+## Deployment
+
+The API runs on [Render](https://render.com), the database on [Neon](https://neon.com) and the web app on [Cloudflare Pages](https://pages.cloudflare.com). All three have a free plan. `.node-version` sets the Node.js version for both hosts.
+
+### 1. Database (Neon)
+
+Create a project in AWS Frankfurt (`eu-central-1`), next to the API. Copy the **direct** connection string (turn connection pooling off), because Prisma migrations can't run through the pooler.
+
+### 2. API (Render)
+
+Create a Blueprint from this repository. It reads `render.yaml` and asks for:
+
+- `DATABASE_URL`: the Neon connection string.
+- `CORS_ORIGIN`: the web app's exact origin, with no trailing slash, e.g. `https://<project>.pages.dev`. Use the custom domain instead if there is one.
+
+Every deploy applies new migrations and re-seeds the game data.
+
+`TRUST_PROXY` is the number of proxies in front of the API. It lets the rate limits see each visitor's own address. If it is too low, visitors share a limit. If it is too high, a visitor can dodge the limit by faking `X-Forwarded-For`. It defaults to 0, which is right for local development.
+
+### 3. Web app (Cloudflare Pages)
+
+Create a Pages project from this repository:
+
+| Setting | Value |
+| --- | --- |
+| Framework preset | None |
+| Build command | `npm run build -w apps/web` |
+| Build output directory | `apps/web/dist` |
+| Root directory | leave empty |
+| Environment variable | `VITE_API_URL` = `https://<render-service>.onrender.com/api` |
+
+`VITE_API_URL` is built into the app, so redeploy after changing it. Preview deployments use other origins, so the API's CORS rule blocks them.
+
+The free API sleeps after 15 minutes without traffic and takes about a minute to wake up. Meanwhile, the web app retries its GET requests and tells the visitor why they are waiting.

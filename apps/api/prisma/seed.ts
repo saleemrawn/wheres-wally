@@ -18,6 +18,10 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: databaseUrl }),
 });
 
+// Prisma's default of 5 seconds is tight for a remote database, because the
+// rows are written one at a time
+const SEED_TIMEOUT_MS = 60_000;
+
 type Transaction = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
 // Rows are written one at a time so a fresh database gets ids in array order:
@@ -63,12 +67,15 @@ const seedIllustration = async (
 };
 
 const seed = async (): Promise<void> => {
-  await prisma.$transaction(async (tx) => {
-    const characterIds = await seedCharacters(tx);
-    for (const illustration of ILLUSTRATIONS) {
-      await seedIllustration(tx, illustration, characterIds);
-    }
-  });
+  await prisma.$transaction(
+    async (tx) => {
+      const characterIds = await seedCharacters(tx);
+      for (const illustration of ILLUSTRATIONS) {
+        await seedIllustration(tx, illustration, characterIds);
+      }
+    },
+    { timeout: SEED_TIMEOUT_MS },
+  );
 };
 
 try {
