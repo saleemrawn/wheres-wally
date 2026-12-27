@@ -2,6 +2,8 @@
 
 A photo-tagging game where players race against the clock to find characters in a series of illustrations. Built with an Express REST API and PostgreSQL, which validates guesses and tracks game times server-side, alongside a React frontend.
 
+> **Disclaimer:** This is a personal, non-commercial project built for learning. It is not affiliated with or endorsed by the original copyright holders. All characters, illustrations and trademarks belong to their respective owners. If you are a rights holder and would like something removed, please open an issue.
+
 ## Getting started
 
 ### Prerequisites
