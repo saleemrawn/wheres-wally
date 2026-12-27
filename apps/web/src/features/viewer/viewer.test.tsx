@@ -1,5 +1,7 @@
+import { createRef } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
+import type { ReactZoomPanPinchContentRef } from "react-zoom-pan-pinch";
 import { Viewer } from "./viewer";
 import viewerCss from "./viewer.css?raw";
 
@@ -45,5 +47,21 @@ describe("Viewer styles when the library's styles load last", () => {
     const { width, height } = getComputedStyle(content);
 
     expect({ width, height }).toEqual({ width: "max-content", height: "100%" });
+  });
+});
+
+describe("Viewer zoom limit", () => {
+  it("stops zooming in at 5x", () => {
+    const ref = createRef<ReactZoomPanPinchContentRef>();
+    render(
+      <Viewer token="toysToysToys" ref={ref} markers={[]} onClick={() => {}} />,
+    );
+
+    // A step far past the limit, with no animation
+    act(() => {
+      void ref.current?.zoomIn(10, 0);
+    });
+
+    expect(ref.current?.instance.state.scale).toBe(5);
   });
 });

@@ -26,6 +26,9 @@ import {
 } from "./viewer-utils";
 
 const MARKER_SIZE = 48;
+// Phones shrink the illustration to fit the screen, so characters need a deep
+// zoom before they are big enough to see and tap
+const MAX_ZOOM = 5;
 
 interface ViewerMarkerProps {
   coordinate: Coordinate;
@@ -152,7 +155,7 @@ const Viewer = ({ token, ref, markers, onClick }: ViewerProps) => {
         ref={ref}
         initialScale={1}
         minScale={1}
-        maxScale={2}
+        maxScale={MAX_ZOOM}
         limitToBounds={true}
         onPanningStart={handlePanningStart}
         onPanning={handlePanning}
