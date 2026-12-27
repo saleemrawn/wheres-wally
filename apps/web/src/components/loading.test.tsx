@@ -3,6 +3,7 @@ import { act, render, screen } from "@testing-library/react";
 import { Loading } from "./loading";
 
 const LOAD_DELAY_MS = 400;
+const SLOW_DELAY_MS = 4_000;
 
 describe("Loading", () => {
   beforeEach(() => {
@@ -26,6 +27,24 @@ describe("Loading", () => {
     act(() => vi.advanceTimersByTime(LOAD_DELAY_MS));
 
     expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("explains the wait only once loading is slow", () => {
+    render(<Loading isLoading={true} />);
+    expect(screen.queryByText(/waking up the server/i)).toBeNull();
+
+    act(() => vi.advanceTimersByTime(SLOW_DELAY_MS));
+
+    expect(screen.queryByText(/waking up the server/i)).not.toBeNull();
+  });
+
+  it("drops the explanation when loading finishes", () => {
+    const { rerender } = render(<Loading isLoading={true} />);
+    act(() => vi.advanceTimersByTime(SLOW_DELAY_MS));
+
+    rerender(<Loading isLoading={false} />);
+
+    expect(screen.queryByText(/waking up the server/i)).toBeNull();
   });
 
   it("stays hidden after a second loading cycle", () => {

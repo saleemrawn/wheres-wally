@@ -8,8 +8,10 @@ import {
   Flex,
   Skeleton,
   Callout,
+  Text,
 } from "@radix-ui/themes";
 import { Info } from "lucide-react";
+import { WakingMessage } from "../../components/waking-message";
 import { ApiError } from "../../utils/error";
 
 const LeaderboardList = () => {
@@ -33,35 +35,40 @@ const LeaderboardList = () => {
   }
 
   return (
-    <Skeleton loading={isLoading}>
-      <Table.Root variant="surface">
-        <Table.Header>
-          <Table.Row>
-            <Table.ColumnHeaderCell>Pos.</Table.ColumnHeaderCell>
-            <Table.ColumnHeaderCell>Name</Table.ColumnHeaderCell>
-            <Table.ColumnHeaderCell>Time</Table.ColumnHeaderCell>
-          </Table.Row>
-        </Table.Header>
-
-        <Table.Body>
-          {leaderboard.length === 0 ? (
+    <>
+      <Text role="status">
+        <WakingMessage isLoading={isLoading} />
+      </Text>
+      <Skeleton loading={isLoading}>
+        <Table.Root variant="surface">
+          <Table.Header>
             <Table.Row>
-              <Table.Cell colSpan={3}>
-                No players yet — be the first!
-              </Table.Cell>
+              <Table.ColumnHeaderCell>Pos.</Table.ColumnHeaderCell>
+              <Table.ColumnHeaderCell>Name</Table.ColumnHeaderCell>
+              <Table.ColumnHeaderCell>Time</Table.ColumnHeaderCell>
             </Table.Row>
-          ) : (
-            leaderboard.map((player, index) => (
-              <Table.Row key={player.id}>
-                <Table.Cell>{getOrdinalSuffix(index + 1)}</Table.Cell>
-                <Table.Cell>{player.name}</Table.Cell>
-                <Table.Cell>{formatTime(player.time)}</Table.Cell>
+          </Table.Header>
+
+          <Table.Body>
+            {leaderboard.length === 0 ? (
+              <Table.Row>
+                <Table.Cell colSpan={3}>
+                  No players yet — be the first!
+                </Table.Cell>
               </Table.Row>
-            ))
-          )}
-        </Table.Body>
-      </Table.Root>
-    </Skeleton>
+            ) : (
+              leaderboard.map((player, index) => (
+                <Table.Row key={player.id}>
+                  <Table.Cell>{getOrdinalSuffix(index + 1)}</Table.Cell>
+                  <Table.Cell>{player.name}</Table.Cell>
+                  <Table.Cell>{formatTime(player.time)}</Table.Cell>
+                </Table.Row>
+              ))
+            )}
+          </Table.Body>
+        </Table.Root>
+      </Skeleton>
+    </>
   );
 };
 
