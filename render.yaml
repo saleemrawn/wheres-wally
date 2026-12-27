@@ -5,7 +5,7 @@ services:
     name: wheres-wally-api
     runtime: node
     plan: free
-    # Create the Neon database in the same city (AWS eu-central-1)
+    # The Neon database is in AWS London (eu-west-2)
     region: frankfurt
     buildFilter:
       paths:

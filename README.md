@@ -94,7 +94,7 @@ The API runs on [Render](https://render.com), the database on [Neon](https://neo
 
 ### 1. Database (Neon)
 
-Create a project in AWS Frankfurt (`eu-central-1`), next to the API. Copy the **direct** connection string (turn connection pooling off), because Prisma migrations can't run through the pooler.
+Create a project in AWS London (`eu-west-2`). The API runs in Frankfurt (`region` in `render.yaml`). Copy the **direct** connection string (turn connection pooling off), because Prisma migrations can't run through the pooler.
 
 ### 2. API (Render)
 
