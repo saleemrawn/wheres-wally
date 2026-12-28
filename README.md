@@ -105,7 +105,7 @@ Create a Blueprint from this repository. It reads `render.yaml` and asks for:
 
 Every deploy applies new migrations and re-seeds the game data.
 
-`TRUST_PROXY` is the number of proxies in front of the API. It lets the rate limits see each visitor's own address. If it is too low, visitors share a limit. If it is too high, a visitor can dodge the limit by faking `X-Forwarded-For`. It defaults to 0, which is right for local development.
+`TRUST_PROXY` is the number of proxies in front of the API. It lets the rate limits see each visitor's own address. On Render it's 3, which `render.yaml` sets. If it is too low, visitors share a limit. If it is too high, a visitor can dodge the limit by faking `X-Forwarded-For`. It defaults to 0, which is right for local development.
 
 ### 3. Web app (Cloudflare Pages)
 

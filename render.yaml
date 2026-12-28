@@ -25,6 +25,7 @@ services:
         sync: false
       - key: CORS_ORIGIN
         sync: false
-      # Proxies in front of the app, so rate limits apply per visitor
+      # Proxies in front of the app, so rate limits apply per visitor.
+      # Cloudflare and two of Render's own; with 2, Cloudflare's address counts.
       - key: TRUST_PROXY
-        value: "2"
+        value: "3"
