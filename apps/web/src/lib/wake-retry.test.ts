@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import axios, { AxiosError } from "axios";
-import type { AxiosAdapter, AxiosResponse } from "axios";
+import { AxiosError } from "axios";
+import type { AxiosResponse } from "axios";
 import { MAX_RETRIES, RETRY_DELAY_MS, retryWhileWaking } from "./wake-retry";
 
 const networkError = () => new AxiosError("Network Error", "ERR_NETWORK");
@@ -11,19 +11,10 @@ const statusError = (status: number) =>
   } as AxiosResponse);
 
 // Fails with the given errors in turn, then succeeds
-const createClient = (errors: AxiosError[]) => {
-  const pending = [...errors];
-  const adapter = vi.fn<AxiosAdapter>(async (config) => {
-    const error = pending.shift();
-    if (error) {
-      error.config = config;
-      throw error;
-    }
-    return { data: "ok", status: 200, statusText: "OK", headers: {}, config };
-  });
-  const client = axios.create({ adapter });
-  retryWhileWaking(client);
-  return { client, adapter };
+const createRequest = (errors: Error[]) => {
+  const request = vi.fn<() => Promise<string>>().mockResolvedValue("ok");
+  errors.forEach((error) => request.mockRejectedValueOnce(error));
+  return request;
 };
 
 describe("retryWhileWaking", () => {
@@ -37,42 +28,55 @@ describe("retryWhileWaking", () => {
 
   it.each([
     ["a network error", networkError],
+    ["a 502", () => statusError(502)],
     ["a 503", () => statusError(503)],
-  ])("retries a GET after %s", async (_, createError) => {
-    const { client, adapter } = createClient([createError(), createError()]);
+    ["a 504", () => statusError(504)],
+  ])("retries after %s", async (_, createError) => {
+    const request = createRequest([createError(), createError()]);
 
-    const response = client.get("/characters");
+    const response = retryWhileWaking(request);
     await vi.advanceTimersByTimeAsync(2 * RETRY_DELAY_MS);
 
-    expect((await response).data).toBe("ok");
-    expect(adapter).toHaveBeenCalledTimes(3);
+    expect(await response).toBe("ok");
+    expect(request).toHaveBeenCalledTimes(3);
   });
 
-  it("does not retry a POST", async () => {
-    const { client, adapter } = createClient([networkError()]);
+  it.each([400, 404, 429, 500])(
+    "does not retry a %i from the API itself",
+    async (status) => {
+      const request = createRequest([statusError(status)]);
 
-    await expect(client.post("/games")).rejects.toThrow("Network Error");
-    expect(adapter).toHaveBeenCalledTimes(1);
+      await expect(retryWhileWaking(request)).rejects.toThrow("Failed");
+      expect(request).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("does not retry an error that isn't from a request", async () => {
+    const request = createRequest([new TypeError("Bug")]);
+
+    await expect(retryWhileWaking(request)).rejects.toThrow("Bug");
+    expect(request).toHaveBeenCalledTimes(1);
   });
 
-  it("does not retry an error from the API itself", async () => {
-    const { client, adapter } = createClient([statusError(500)]);
+  it("fails straight away when the device is offline", async () => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const request = createRequest([networkError()]);
 
-    await expect(client.get("/characters")).rejects.toThrow("Failed");
-    expect(adapter).toHaveBeenCalledTimes(1);
+    await expect(retryWhileWaking(request)).rejects.toThrow("Network Error");
+    expect(request).toHaveBeenCalledTimes(1);
   });
 
   it("gives up after the last retry", async () => {
-    const { client, adapter } = createClient(
+    const request = createRequest(
       Array.from({ length: MAX_RETRIES + 1 }, networkError),
     );
 
-    const result = expect(client.get("/characters")).rejects.toThrow(
+    const result = expect(retryWhileWaking(request)).rejects.toThrow(
       "Network Error",
     );
     await vi.advanceTimersByTimeAsync(MAX_RETRIES * RETRY_DELAY_MS);
 
     await result;
-    expect(adapter).toHaveBeenCalledTimes(MAX_RETRIES + 1);
+    expect(request).toHaveBeenCalledTimes(MAX_RETRIES + 1);
   });
 });
